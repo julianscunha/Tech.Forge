@@ -1,4 +1,4 @@
-import { PanelLeft, Sun, Moon } from 'lucide-react'
+import { Sun, Moon } from 'lucide-react'
 import { useAppStore } from '@/store/app'
 import { NotificationBell } from '@/components/layout/NotificationBell'
 import { Breadcrumb } from '@/components/layout/Breadcrumb'
@@ -10,7 +10,7 @@ interface HeaderProps {
 }
 
 export function Header({ contextId }: HeaderProps) {
-  const { theme, toggleTheme, toggleSidebar, sidebarOpen } = useAppStore()
+  const { theme, toggleTheme } = useAppStore()
 
   return (
     <header
@@ -24,18 +24,6 @@ export function Header({ contextId }: HeaderProps) {
     >
       {/* Left: sidebar toggle + breadcrumb (substitui o rótulo "TechForge" — já é o primeiro item do breadcrumb) */}
       <div className="flex items-center gap-2 min-w-0 flex-1">
-        <button
-          onClick={toggleSidebar}
-          aria-label={sidebarOpen ? 'Fechar menu' : 'Abrir menu'}
-          className={cn(
-            'flex items-center justify-center w-7 h-7 rounded flex-shrink-0',
-            'text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text))]',
-            'hover:bg-[hsl(var(--bg-subtle))] transition-colors'
-          )}
-        >
-          <PanelLeft size={15} />
-        </button>
-
         <Breadcrumb />
       </div>
 

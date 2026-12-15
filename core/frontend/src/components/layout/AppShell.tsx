@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Minimize2 } from 'lucide-react'
 import { Header } from './Header'
@@ -6,7 +6,6 @@ import { Sidebar } from './Sidebar'
 import { ModuleTabStrip } from '@/components/modules/ModuleTabStrip'
 import { ModuleWorkspace } from '@/components/modules/ModuleWorkspace'
 import { isModuleRoute } from '@/lib/moduleRoute'
-import { useAppStore } from '@/store/app'
 import { useFocusModeStore } from '@/store/focusMode'
 import { cn } from '@/lib/utils'
 
@@ -32,7 +31,7 @@ export function AppShell() {
   const location = useLocation()
   const contextId = contextFor(location.pathname)
   const { focusMode, setFocusMode } = useFocusModeStore()
-  const { sidebarOpen, setSidebarOpen } = useAppStore()
+  const [expanded, setExpanded] = useState(false)
 
   // Focus Mode é escopado ao workspace de um módulo — sair da rota limpa o estado.
   useEffect(() => {
@@ -41,22 +40,23 @@ export function AppShell() {
 
   return (
     <div className="flex h-full w-full overflow-hidden bg-[hsl(var(--bg))]">
-      {/* Sidebar auto-hide: overlay que surge (fade+slide) ao encostar na borda esquerda e some ao perder o foco */}
+      {/* Barra de ícones sempre visível; expande por cima do conteúdo no hover/foco e recolhe ao sair */}
       {!focusMode && (
-        <>
-          <div className="fixed inset-y-0 left-0 w-2 z-40" onPointerEnter={() => setSidebarOpen(true)} />
+        <div className="relative flex-shrink-0 w-[var(--sidebar-collapsed-width)]">
           <div
-            onPointerLeave={() => setSidebarOpen(false)}
-            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setSidebarOpen(false) }}
-            onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setSidebarOpen(false) }}
+            onPointerEnter={() => setExpanded(true)}
+            onPointerLeave={() => setExpanded(false)}
+            onFocus={() => setExpanded(true)}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setExpanded(false) }}
+            onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setExpanded(false) }}
             className={cn(
-              'fixed inset-y-0 left-0 z-50 transition-[opacity,transform,visibility] duration-200 ease-out',
-              sidebarOpen ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-3 invisible',
+              'absolute inset-y-0 left-0 z-50 overflow-hidden transition-[width,box-shadow] duration-200 ease-out',
+              expanded ? 'w-[var(--sidebar-width)] shadow-xl' : 'w-[var(--sidebar-collapsed-width)]',
             )}
           >
-            <Sidebar />
+            <Sidebar collapsed={!expanded} />
           </div>
-        </>
+        </div>
       )}
 
       {/* Main column */}

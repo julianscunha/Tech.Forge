@@ -4,18 +4,14 @@ import type { Theme } from '@/types'
 
 interface AppState {
   theme: Theme
-  sidebarOpen: boolean
   toggleTheme: () => void
   setTheme: (theme: Theme) => void
-  toggleSidebar: () => void
-  setSidebarOpen: (open: boolean) => void
 }
 
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       theme: 'dark',
-      sidebarOpen: false,
 
       toggleTheme: () => {
         const next = get().theme === 'dark' ? 'light' : 'dark'
@@ -27,14 +23,9 @@ export const useAppStore = create<AppState>()(
         set({ theme })
         applyTheme(theme)
       },
-
-      toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
-
-      setSidebarOpen: (open) => set({ sidebarOpen: open }),
     }),
     {
       name: 'techforge-ui',
-      partialize: (s) => ({ theme: s.theme }), // sidebarOpen é efêmero: sempre começa fechada
       onRehydrateStorage: () => (state) => {
         if (state) applyTheme(state.theme)
       },

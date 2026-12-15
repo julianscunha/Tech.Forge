@@ -235,9 +235,14 @@ function CategorySection({
 
       {open && (
         <div className="space-y-1">
-          {vendors.map(v => (
-            <VendorGroup key={v.vendor} vendor={v.vendor} modules={v.modules} collapsed={false} />
-          ))}
+          {/* Fabricante único: o nível extra só repetia o mesmo nome em toda categoria */}
+          {vendors.length === 1
+            ? <div className="space-y-0.5">
+                {vendors[0].modules.map(m => <ModuleNavItem key={m.module_id} mod={m} collapsed={false} />)}
+              </div>
+            : vendors.map(v => (
+                <VendorGroup key={v.vendor} vendor={v.vendor} modules={v.modules} collapsed={false} />
+              ))}
         </div>
       )}
     </div>
@@ -255,8 +260,7 @@ function SectionLabel({ label, collapsed }: { label: string; collapsed: boolean 
 }
 
 // ── Main Sidebar ──────────────────────────────────────────────────────────────
-export function Sidebar() {
-  const collapsed = false // shortcut: ramos 'collapsed' dos itens ficam inertes; remover quando o auto-hide for definitivo
+export function Sidebar({ collapsed }: { collapsed: boolean }) {
   const { tree, refresh } = useNavStore()
   const [version, setVersion] = useState<string | null>(null)
   const [update, setUpdate] = useState<UpdateCheck | null>(null)
@@ -285,8 +289,8 @@ export function Sidebar() {
 
   return (
     <aside className={cn(
-      'flex flex-col h-full w-[var(--sidebar-width)] overflow-hidden',
-      'bg-[hsl(var(--bg-elevated))] border-r border-[hsl(var(--border-subtle))] shadow-xl',
+      'flex flex-col h-full w-full overflow-hidden',
+      'bg-[hsl(var(--bg-elevated))] border-r border-[hsl(var(--border-subtle))]',
     )}>
 
       {/* Logo */}
