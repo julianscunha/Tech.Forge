@@ -17,7 +17,7 @@ export function ModuleFailuresCard() {
   return (
     <button onClick={() => navigate('/diagnostics')} className="text-left w-full h-full">
       <StatCard
-        label="Module Failures"
+        label="Falhas de módulos"
         value={count ?? '—'}
         icon={AlertTriangle}
         description="Falhas de execução recentes"

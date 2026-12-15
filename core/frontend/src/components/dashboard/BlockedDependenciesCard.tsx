@@ -21,7 +21,7 @@ export function BlockedDependenciesCard() {
   return (
     <button onClick={() => navigate('/diagnostics')} className="text-left w-full h-full">
       <StatCard
-        label="Blocked Dependencies"
+        label="Dependências bloqueadas"
         value={count ?? '—'}
         icon={Link2Off}
         description="Módulos com dependência obrigatória não satisfeita"

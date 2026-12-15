@@ -30,7 +30,7 @@ export function ResourceUsageCard() {
       >
         <div className="flex items-start justify-between">
           <div className="space-y-1">
-            <p className="text-xs text-[hsl(var(--text-muted))] font-medium uppercase tracking-wide flex items-center gap-1">
+            <p className="text-xs text-[hsl(var(--text-muted))] font-medium flex items-center gap-1">
               Recursos
               <ChevronDown size={11} className={cn('transition-transform', expanded && 'rotate-180')} />
             </p>

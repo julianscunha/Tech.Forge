@@ -8,9 +8,9 @@ const CARD_LABELS: Record<DashboardCardId, string> = {
   'modules-active':        'Módulos Ativos',
   'categories':            'Categorias',
   'services-active':       'Serviços Ativos',
-  'module-failures':       'Module Failures',
-  'blocked-dependencies':  'Blocked Dependencies',
-  'recent-events':         'Recent Critical Events',
+  'module-failures':       'Falhas de módulos',
+  'blocked-dependencies':  'Dependências bloqueadas',
+  'recent-events':         'Eventos críticos recentes',
   'resource-usage':        'Recursos (CPU/mem/disco)',
   'heaviest-module':       'Módulo mais pesado',
 }

@@ -21,7 +21,7 @@ export function StatCard({ label, value, icon: Icon, description, className }: S
     >
       <div className="flex items-start justify-between">
         <div className="space-y-1">
-          <p className="text-xs text-[hsl(var(--text-muted))] font-medium uppercase tracking-wide">
+          <p className="text-xs text-[hsl(var(--text-muted))] font-medium">
             {label}
           </p>
           <p className="text-2xl font-semibold text-[hsl(var(--text))] font-mono tabular-nums">

@@ -153,7 +153,7 @@ export function DashboardPage() {
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="rounded-lg px-4 py-3 border border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-elevated))]">
-              <p className="text-xs text-[hsl(var(--text-muted))] mb-1.5 uppercase tracking-wide font-medium flex items-center gap-1.5">
+              <p className="text-xs text-[hsl(var(--text-muted))] mb-1.5 font-medium flex items-center gap-1.5">
                 <Server size={11} />
                 Backend
               </p>
@@ -165,7 +165,7 @@ export function DashboardPage() {
             </div>
 
             <div className="rounded-lg px-4 py-3 border border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-elevated))]">
-              <p className="text-xs text-[hsl(var(--text-muted))] mb-1.5 uppercase tracking-wide font-medium flex items-center gap-1.5">
+              <p className="text-xs text-[hsl(var(--text-muted))] mb-1.5 font-medium flex items-center gap-1.5">
                 <Database size={11} />
                 Banco de Dados
               </p>

@@ -19,8 +19,8 @@ export function RecentCriticalEventsCard() {
     >
       <div className="flex items-center gap-1.5 mb-2">
         <Siren size={12} className="text-[hsl(var(--text-muted))]" />
-        <p className="text-xs text-[hsl(var(--text-muted))] font-medium uppercase tracking-wide">
-          Recent Critical Events
+        <p className="text-xs text-[hsl(var(--text-muted))] font-medium">
+          Eventos críticos recentes
         </p>
       </div>
       {errors === null ? (
