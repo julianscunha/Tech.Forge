@@ -25,7 +25,6 @@ import {
   Network, Package, Zap, FileText, Folder, Search,
   Terminal, Wrench, AlertCircle, Archive, Blocks,
 } from 'lucide-react'
-import { useAppStore } from '@/store/app'
 import { useNavStore } from '@/store/nav'
 import { cn } from '@/lib/utils'
 import { systemApi } from '@/lib/api'
@@ -257,7 +256,7 @@ function SectionLabel({ label, collapsed }: { label: string; collapsed: boolean 
 
 // ── Main Sidebar ──────────────────────────────────────────────────────────────
 export function Sidebar() {
-  const collapsed = useAppStore(s => s.sidebarCollapsed)
+  const collapsed = false // shortcut: ramos 'collapsed' dos itens ficam inertes; remover quando o auto-hide for definitivo
   const { tree, refresh } = useNavStore()
   const [version, setVersion] = useState<string | null>(null)
   const [update, setUpdate] = useState<UpdateCheck | null>(null)
@@ -286,12 +285,8 @@ export function Sidebar() {
 
   return (
     <aside className={cn(
-      'flex flex-col flex-shrink-0',
-      'bg-[hsl(var(--bg-elevated))] border-r border-[hsl(var(--border-subtle))]',
-      'sidebar-transition overflow-hidden',
-      collapsed
-        ? 'w-[var(--sidebar-collapsed-width)]'
-        : 'w-[var(--sidebar-width)]',
+      'flex flex-col h-full w-[var(--sidebar-width)] overflow-hidden',
+      'bg-[hsl(var(--bg-elevated))] border-r border-[hsl(var(--border-subtle))] shadow-xl',
     )}>
 
       {/* Logo */}

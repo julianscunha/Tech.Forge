@@ -6,6 +6,7 @@ import { Sidebar } from './Sidebar'
 import { ModuleTabStrip } from '@/components/modules/ModuleTabStrip'
 import { ModuleWorkspace } from '@/components/modules/ModuleWorkspace'
 import { isModuleRoute } from '@/lib/moduleRoute'
+import { useAppStore } from '@/store/app'
 import { useFocusModeStore } from '@/store/focusMode'
 import { cn } from '@/lib/utils'
 
@@ -31,6 +32,7 @@ export function AppShell() {
   const location = useLocation()
   const contextId = contextFor(location.pathname)
   const { focusMode, setFocusMode } = useFocusModeStore()
+  const { sidebarOpen, setSidebarOpen } = useAppStore()
 
   // Focus Mode é escopado ao workspace de um módulo — sair da rota limpa o estado.
   useEffect(() => {
@@ -39,8 +41,23 @@ export function AppShell() {
 
   return (
     <div className="flex h-full w-full overflow-hidden bg-[hsl(var(--bg))]">
-      {/* Sidebar — 5% UI constraint per spec — recolhida em Focus Mode (Fase 9 §12) */}
-      {!focusMode && <Sidebar />}
+      {/* Sidebar auto-hide: overlay que surge (fade+slide) ao encostar na borda esquerda e some ao perder o foco */}
+      {!focusMode && (
+        <>
+          <div className="fixed inset-y-0 left-0 w-2 z-40" onPointerEnter={() => setSidebarOpen(true)} />
+          <div
+            onPointerLeave={() => setSidebarOpen(false)}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setSidebarOpen(false) }}
+            onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setSidebarOpen(false) }}
+            className={cn(
+              'fixed inset-y-0 left-0 z-50 transition-[opacity,transform,visibility] duration-200 ease-out',
+              sidebarOpen ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-3 invisible',
+            )}
+          >
+            <Sidebar />
+          </div>
+        </>
+      )}
 
       {/* Main column */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">

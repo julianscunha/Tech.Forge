@@ -10,7 +10,7 @@ interface HeaderProps {
 }
 
 export function Header({ contextId }: HeaderProps) {
-  const { theme, toggleTheme, toggleSidebar, sidebarCollapsed } = useAppStore()
+  const { theme, toggleTheme, toggleSidebar, sidebarOpen } = useAppStore()
 
   return (
     <header
@@ -26,7 +26,7 @@ export function Header({ contextId }: HeaderProps) {
       <div className="flex items-center gap-2 min-w-0 flex-1">
         <button
           onClick={toggleSidebar}
-          aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={sidebarOpen ? 'Fechar menu' : 'Abrir menu'}
           className={cn(
             'flex items-center justify-center w-7 h-7 rounded flex-shrink-0',
             'text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text))]',
