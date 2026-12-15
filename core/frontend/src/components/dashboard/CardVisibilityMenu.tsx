@@ -4,10 +4,6 @@ import { DASHBOARD_CARD_IDS, useDashboardLayoutStore, type DashboardCardId } fro
 import { cn } from '@/lib/utils'
 
 const CARD_LABELS: Record<DashboardCardId, string> = {
-  'modules-installed':     'Módulos Instalados',
-  'modules-active':        'Módulos Ativos',
-  'categories':            'Categorias',
-  'services-active':       'Serviços Ativos',
   'module-failures':       'Falhas de módulos',
   'blocked-dependencies':  'Dependências bloqueadas',
   'recent-events':         'Eventos críticos recentes',

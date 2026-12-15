@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Boxes, LayoutGrid, LayoutDashboard, Server, Database, RefreshCw, AlertCircle, Plug, ShieldAlert } from 'lucide-react'
+import { LayoutDashboard, RefreshCw, AlertCircle, ShieldAlert } from 'lucide-react'
 import { platformApi, servicesApi } from '@/lib/api'
-import { StatCard } from '@/components/ui/StatCard'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { DraggableCard } from '@/components/dashboard/DraggableCard'
 import { CardVisibilityMenu } from '@/components/dashboard/CardVisibilityMenu'
@@ -48,33 +47,6 @@ export function DashboardPage() {
   }, [])
 
   const cardRenderers: Record<DashboardCardId, React.ReactNode> = {
-    'modules-installed': (
-      <StatCard
-        label="Módulos Instalados"
-        value={status?.modules_installed ?? '—'}
-        icon={Boxes}
-        description={status ? `${status.modules_enabled} habilitados` : undefined}
-      />
-    ),
-    'modules-active': (
-      <StatCard label="Módulos Ativos" value={status?.modules_enabled ?? '—'} icon={Boxes} />
-    ),
-    'categories': (
-      <StatCard
-        label="Categorias"
-        value={status?.categories_registered ?? '—'}
-        icon={LayoutGrid}
-        description="Registradas no core"
-      />
-    ),
-    'services-active': serviceCounts ? (
-      <StatCard
-        label="Serviços Ativos"
-        value={serviceCounts.active}
-        icon={Plug}
-        description={serviceCounts.unavailable > 0 ? `${serviceCounts.unavailable} indisponível(is)` : undefined}
-      />
-    ) : <StatCard label="Serviços Ativos" value="—" icon={Plug} />,
     'module-failures': <ModuleFailuresCard />,
     'blocked-dependencies': <BlockedDependenciesCard />,
     'recent-events': <RecentCriticalEventsCard />,
@@ -117,27 +89,13 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Platform identity */}
-      {status && (
-        <div className="flex items-center gap-3 px-4 py-3 rounded-lg border border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-elevated))]">
-          <div className="w-8 h-8 rounded-md bg-[hsl(var(--accent))] flex items-center justify-center flex-shrink-0">
-            <span className="text-white text-xs font-bold">TF</span>
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-[hsl(var(--text))]">
-              {status.platform_name}
-            </p>
-            <p className="text-xs text-[hsl(var(--text-muted))] font-mono">
-              v{status.platform_version}
-            </p>
-          </div>
-          {status.safe_mode && (
-            <span className="ml-auto flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[hsl(var(--warning)/0.12)] text-[hsl(var(--warning))]">
-              <ShieldAlert size={13} />
-              Safe Mode — nenhum módulo carregado
-            </span>
-          )}
-        </div>
+      {/* Faixa de saúde: responde "está tudo bem?" de uma vez e carrega os contadores que eram 4 cards */}
+      {(loadState === 'success' || loadState === 'loading') && (
+        status ? (
+          <HealthStrip status={status} services={serviceCounts} />
+        ) : (
+          <Skeleton className="h-[52px] rounded-lg" />
+        )
       )}
 
       {/* Error state */}
@@ -151,32 +109,6 @@ export function DashboardPage() {
       {/* Status row */}
       {(loadState === 'success' || loadState === 'loading') && (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="rounded-lg px-4 py-3 border border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-elevated))]">
-              <p className="text-xs text-[hsl(var(--text-muted))] mb-1.5 font-medium flex items-center gap-1.5">
-                <Server size={11} />
-                Backend
-              </p>
-              {status ? (
-                <StatusBadge status={status.backend_status} />
-              ) : (
-                <Skeleton className="h-4 w-16" />
-              )}
-            </div>
-
-            <div className="rounded-lg px-4 py-3 border border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-elevated))]">
-              <p className="text-xs text-[hsl(var(--text-muted))] mb-1.5 font-medium flex items-center gap-1.5">
-                <Database size={11} />
-                Banco de Dados
-              </p>
-              {status ? (
-                <StatusBadge status={status.database_status} />
-              ) : (
-                <Skeleton className="h-4 w-16" />
-              )}
-            </div>
-          </div>
-
           {/* Cards personalizáveis — arrastar pra reordenar, engrenagem pra mostrar/ocultar */}
           {visibleOrder.length === 0 ? (
             <p className="text-xs text-[hsl(var(--text-subtle))] text-center py-8">
@@ -215,5 +147,42 @@ function Skeleton({ className }: { className?: string }) {
         className
       )}
     />
+  )
+}
+
+// ── Faixa de saúde ────────────────────────────────────────────────────────────
+function HealthStrip({
+  status, services,
+}: { status: PlatformStatus; services: { active: number; unavailable: number } | null }) {
+  const healthy = status.backend_status === 'online' && status.database_status === 'connected' && !status.safe_mode
+  return (
+    <div className={cn(
+      'flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 rounded-lg border bg-[hsl(var(--bg-elevated))]',
+      healthy ? 'border-[hsl(var(--border-subtle))]' : 'border-[hsl(var(--warning)/0.4)]',
+    )}>
+      <p className={cn(
+        'text-sm font-semibold',
+        healthy ? 'text-[hsl(var(--success))]' : 'text-[hsl(var(--warning))]',
+      )}>
+        {healthy ? 'Tudo operacional' : 'Atenção necessária'}
+      </p>
+      <span className="flex items-center gap-1.5 text-xs text-[hsl(var(--text-muted))]">
+        Backend <StatusBadge status={status.backend_status} />
+      </span>
+      <span className="flex items-center gap-1.5 text-xs text-[hsl(var(--text-muted))]">
+        Banco <StatusBadge status={status.database_status} />
+      </span>
+      {status.safe_mode && (
+        <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[hsl(var(--warning)/0.12)] text-[hsl(var(--warning))]">
+          <ShieldAlert size={13} />
+          Safe Mode — nenhum módulo carregado
+        </span>
+      )}
+      <p className="text-xs text-[hsl(var(--text-muted))] sm:ml-auto tabular-nums">
+        {status.modules_installed} módulos ({status.modules_enabled} ativos) · {status.categories_registered} categorias
+        {services && <> · {services.active} serviços{services.unavailable > 0 && ` (${services.unavailable} indisponível(is))`}</>}
+        <span className="font-mono text-[hsl(var(--text-subtle))]"> · v{status.platform_version}</span>
+      </p>
+    </div>
   )
 }

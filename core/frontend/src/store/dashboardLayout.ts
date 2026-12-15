@@ -2,7 +2,6 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 export const DASHBOARD_CARD_IDS = [
-  'modules-installed', 'modules-active', 'categories', 'services-active',
   'module-failures', 'blocked-dependencies', 'recent-events',
   'resource-usage', 'heaviest-module',
 ] as const
