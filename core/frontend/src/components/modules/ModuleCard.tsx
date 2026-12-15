@@ -37,17 +37,16 @@ export function ModuleCard({ module, developerMode, completeness, trust, onClick
             </span>
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-medium text-[hsl(var(--text))] truncate leading-tight">
+            <p className="text-sm font-medium text-[hsl(var(--text))] line-clamp-2 leading-tight">
               {module.name}
             </p>
-            <p className="text-xs text-[hsl(var(--text-subtle))] font-mono mt-0.5">
+            <p className="text-xs text-[hsl(var(--text-subtle))] font-mono mt-0.5 whitespace-nowrap">
               {module.vendor} · v{module.version}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 flex-shrink-0">
-          {trust && <TrustBadge level={trust.trust_level} />}
           <ModuleStatusBadge status={module.status} />
           <ChevronRight
             size={13}
@@ -74,13 +73,15 @@ export function ModuleCard({ module, developerMode, completeness, trust, onClick
       {/* Category tag — border adicionada porque bg-subtle sozinho tem
           contraste quase nulo contra bg-elevated do card, a tag ficava
           visualmente "sumindo" ao lado do ModuleTypeBadge (que é colorido) */}
-      <div className="flex items-center gap-2 mt-2.5">
+      <div className="flex flex-wrap items-center gap-2 mt-2.5">
         <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium
           bg-[hsl(var(--bg-subtle))] text-[hsl(var(--text-muted))] border border-[hsl(var(--border-subtle))]">
           {module.category}
         </span>
 
         <ModuleTypeBadge moduleType={module.module_type} />
+
+        {trust && <TrustBadge level={trust.trust_level} />}
 
         {hasIssues && (
           <span className="flex items-center gap-1 text-[10px] text-[hsl(var(--danger))]">

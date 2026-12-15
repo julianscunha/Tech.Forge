@@ -29,7 +29,8 @@ export function Header({ contextId }: HeaderProps) {
 
       {/* Right: actions */}
       <div className="flex items-center gap-1 flex-shrink-0">
-        {contextId && <HelpDrawer contextId={contextId} />}
+        {/* Reserva o espaço quando não há ajuda, pra os controles não mudarem de lugar entre rotas */}
+        {contextId ? <HelpDrawer contextId={contextId} /> : <span className="w-7 h-7" aria-hidden />}
         <NotificationBell />
 
         <button
