@@ -19,15 +19,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.settings import settings
 from app.db.database import get_db
+from app.module_engine.registry import registry
+from app.module_trust.service import list_all_module_trust
+from app.module_trust.trust import TrustLevel
 from app.package_manager import (
     RemoveStatus,
     operation_log,
     package_manager,
 )
 from app.package_manager.models import PackageInfo
-from app.module_engine.registry import registry
-from app.module_trust.service import list_all_module_trust
-from app.module_trust.trust import TrustLevel
 
 logger = logging.getLogger("techforge.marketplace.api")
 router = APIRouter(prefix="/marketplace", tags=["marketplace"])
