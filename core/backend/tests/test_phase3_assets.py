@@ -47,8 +47,7 @@ def test_module_asset_serves_js_asset(client):
     """JS assets are the dynamic-import contract (spec §11)."""
     import tempfile
     from app.core.settings import settings
-    mods = Path(__file__).resolve().parents[3] / "modules" / "installed"
-    demo = mods / "asset_demo"
+    demo = settings.MODULES_INSTALLED_PATH / "asset_demo"
     (demo / "frontend").mkdir(parents=True, exist_ok=True)
     (demo / "frontend" / "main.js").write_text(
         "export default { name: 'demo' };", encoding="utf-8"

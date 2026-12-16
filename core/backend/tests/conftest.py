@@ -7,11 +7,34 @@ não repetir a mesma construção de diretório de módulo em cada arquivo novo.
 """
 from __future__ import annotations
 
+import os
+import shutil
+import tempfile
 from pathlib import Path
+
+# Isola a suíte dos dados reais do desenvolvedor (DB, módulos, logs): settings resolve
+# USER_DATA_DIR no import, e sem isto fixtures como `delete(Publisher)` apagavam o banco real.
+if "TECHFORGE_DATA_DIR" not in os.environ:
+    _data_dir = Path(tempfile.mkdtemp(prefix="techforge-tests-"))
+    # Testes de integração esperam o módulo de referência instalado (o único versionado no repo)
+    _ref = Path(__file__).resolve().parents[3] / "modules" / "installed" / "hello_world"
+    if _ref.is_dir():
+        shutil.copytree(_ref, _data_dir / "modules" / "installed" / "hello_world",
+                        ignore=shutil.ignore_patterns("__pycache__", "data", "cache", "temp", "exports"))
+    os.environ["TECHFORGE_DATA_DIR"] = str(_data_dir)
+
 from typing import Any, Callable
 
 import pytest
 import yaml
+
+@pytest.fixture(scope="session", autouse=True)
+def _isolated_db_schema():
+    """O banco temporário nasce vazio; testes que não sobem o app (lifespan) precisam do schema."""
+    import asyncio
+    from app.db.database import init_db
+    asyncio.run(init_db())
+
 
 BASE_MANIFEST: dict[str, Any] = {
     "id": "fixture_module",

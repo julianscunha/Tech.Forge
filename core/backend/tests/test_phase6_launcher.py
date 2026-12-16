@@ -89,6 +89,7 @@ class TestSafeMode:
             return 12345
 
         monkeypatch.setattr(L, "_spawn", fake_spawn)
+        monkeypatch.setattr(L, "_port_in_use", lambda host, port: False)  # TechForge real rodando não interfere
         monkeypatch.setattr(L, "wait_backend", lambda: False)  # curto-circuita após capturar o env
 
         L.start(splash=False, safe_mode=True)
@@ -103,6 +104,7 @@ class TestSafeMode:
             return 12345
 
         monkeypatch.setattr(L, "_spawn", fake_spawn)
+        monkeypatch.setattr(L, "_port_in_use", lambda host, port: False)  # TechForge real rodando não interfere
         monkeypatch.setattr(L, "wait_backend", lambda: False)
 
         L.start(splash=False, safe_mode=False)
