@@ -1,8 +1,10 @@
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api import api_router
 from app.core.settings import settings
@@ -200,6 +202,10 @@ def _mount_static_frontend(app: FastAPI) -> bool:
     return True
 
 
+_LOOPBACK_HOSTS = ("127.0.0.1", "localhost")
+_SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+
+
 def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.PLATFORM_NAME,
@@ -209,6 +215,22 @@ def create_app() -> FastAPI:
         redoc_url="/api/redoc",
         lifespan=lifespan,
     )
+    # A API não tem login: sem isto, qualquer site aberto no navegador pode mandar um
+    # POST "simples" (form multipart) e instalar um .mod. CORS só controla a leitura.
+    allowed_origins = set(settings.CORS_ORIGINS) | {
+        f"http://{h}:{settings.PORT}" for h in _LOOPBACK_HOSTS}
+
+    @app.middleware("http")
+    async def reject_cross_origin_writes(request: Request, call_next):
+        origin = request.headers.get("origin")
+        if request.method not in _SAFE_METHODS and origin and origin not in allowed_origins:
+            return JSONResponse({"detail": "Cross-origin request blocked."}, status_code=403)
+        return await call_next(request)
+
+    if settings.HOST in _LOOPBACK_HOSTS:
+        # Bloqueia DNS rebinding (domínio do atacante resolvendo para 127.0.0.1).
+        app.add_middleware(TrustedHostMiddleware,
+                           allowed_hosts=[*_LOOPBACK_HOSTS, "testserver"])  # testserver = TestClient
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.CORS_ORIGINS,

@@ -61,10 +61,11 @@ async def get_module_trust_result(
 
 
 async def list_all_module_trust(registry, db: AsyncSession) -> list[ModuleTrustResult]:
-    """Trust Level of every INSTALLED module (§21/§22 — avoid N+1 from callers)."""
+    """Trust Level of every module present on disk with a valid manifest (§21/§22 — avoid N+1)."""
     results: list[ModuleTrustResult] = []
     for entry in registry.all():
-        if entry.status != ModuleStatus.INSTALLED:
+        # DISABLED/BLOCKED seguem no disco; sem eles o Marketplace voltava a "Não verificado".
+        if entry.status not in (ModuleStatus.INSTALLED, ModuleStatus.DISABLED, ModuleStatus.BLOCKED):
             continue
         package_dir = settings.MODULES_INSTALLED_PATH / entry.module_id
         results.append(await get_module_trust_result(

@@ -96,7 +96,8 @@ class TestLoaderConsolidationRegressions:
         from app.package_manager.manager import PackageManager
 
         pm = PackageManager(installed_path=tmp_path)
-        pm._call_uninstall_hook("ghost_module_9x", entry=object())  # não deve raise
+        import asyncio
+        asyncio.run(pm._call_uninstall_hook("ghost_module_9x", entry=object()))  # não deve raise
 
 
 # ── Slice 2 — Runtime State (§4/§5/§29) ────────────────────────────────────────

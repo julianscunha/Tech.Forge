@@ -22,6 +22,7 @@ Hot reload strategy (Phase 4):
 from __future__ import annotations
 
 import asyncio
+import inspect
 import logging
 import shutil
 import zipfile
@@ -35,6 +36,7 @@ from app.core.settings import settings
 from app.module_engine import journal as loader_journal
 from app.module_engine.enums import ModuleStatus
 from app.module_engine.loader import ModuleLoader
+from app.module_engine.manifest import is_valid_module_id as _valid_id
 from app.module_engine.registry import registry
 from app.package_manager.archive_safety import safe_extract
 from app.package_manager.compatibility import check_compatibility
@@ -184,6 +186,8 @@ class PackageManager:
 
         if not module_id:
             return self._fail_install("unknown", version, "Manifest missing required field: id")
+        if not _valid_id(module_id):
+            return self._fail_install("unknown", version, f"Invalid module id: {module_id!r}")
 
         # ── 3. Compatibility ──────────────────────────────────────────────────
         compat = check_compatibility(
@@ -305,6 +309,8 @@ class PackageManager:
         install()). O diretório do módulo ainda é apagado por completo —
         senão uma reinstalação seria rejeitada como "já instalado".
         """
+        if not _valid_id(module_id):
+            return self._fail_remove(module_id, f"Invalid module id: {module_id!r}")
         target_dir = self._installed / module_id
         entry = registry.get(module_id)
 
@@ -331,10 +337,6 @@ class PackageManager:
             operation_log.record("remove", module_id, version, "blocked", msg)
             return RemoveResult(RemoveStatus.BLOCKED, module_id, msg)
 
-        # Call the module's uninstall() hook if its backend exports a contract
-        # instance — gives the module a chance to clean up its own data (§11).
-        self._call_uninstall_hook(module_id, entry)
-
         # Fase 9 — a instância cacheada do ModuleContract não deve sobreviver
         # à remoção física dos arquivos do módulo.
         from app.module_runtime.lifecycle import discard_instance
@@ -355,12 +357,21 @@ class PackageManager:
                     shutil.rmtree(data_backup)
                 shutil.copytree(str(data_dir), str(data_backup))
 
+        # Renomear primeiro: no Windows falha inteiro se houver arquivo aberto (ex.: .db do
+        # módulo), em vez de um rmtree que apaga o código e para no meio.
+        trash = self._cache / f"_removing_{module_id}"
         try:
-            shutil.rmtree(target_dir)
+            if trash.exists():
+                shutil.rmtree(trash)
+            target_dir.rename(trash)
         except Exception as exc:
             # Re-register on failure to keep registry in sync
             await self._hot_reload()
             return self._fail_remove(module_id, f"Failed to delete files: {exc}")
+        # Hook uninstall() (§11) só depois do rename: se a remoção falhar, o módulo
+        # continua instalado e com os dados intactos.
+        await self._call_uninstall_hook(module_id, entry, trash)
+        shutil.rmtree(trash, ignore_errors=True)
 
         await self._hot_reload()
 
@@ -389,6 +400,8 @@ class PackageManager:
         quando passada (TD-005).
         """
         mod_path = Path(mod_path)
+        if not _valid_id(module_id):
+            return self._fail_update(module_id, "?", "?", f"Invalid module id: {module_id!r}")
         target_dir = self._installed / module_id
 
         if not target_dir.exists():
@@ -421,6 +434,9 @@ class PackageManager:
             return self._fail_update(module_id, from_version, "?", str(exc))
 
         to_version = str(raw.get("version", "0.0.0")).strip()
+        if str(raw.get("id", "")).strip() != module_id:
+            return self._fail_update(module_id, from_version, to_version,
+                                     f"Package id {raw.get('id')!r} does not match {module_id!r}")
 
         # Version must be newer (or forced)
         if _vt(to_version) <= _vt(from_version):
@@ -440,16 +456,10 @@ class PackageManager:
             operation_log.record("update", module_id, to_version, "incompatible", msg)
             return UpdateResult(UpdateStatus.INCOMPATIBLE, module_id, from_version, to_version, msg)
 
-        # Backup current version
+        # A versão atual vira o backup por rename: no Windows falha inteiro (nada apagado)
+        # se o módulo tiver arquivo aberto, em vez de um rmtree que para no meio.
         backup = self._cache / f"{module_id}-{from_version}.bak"
-        try:
-            if backup.exists():
-                shutil.rmtree(backup)
-            shutil.copytree(str(target_dir), str(backup))
-        except Exception as exc:
-            logger.warning("Backup failed for %s: %s", module_id, exc)
-
-        # Extract new version
+        swapped = False
         try:
             extract_tmp = self._cache / f"_update_{module_id}"
             if extract_tmp.exists():
@@ -459,7 +469,10 @@ class PackageManager:
             with zipfile.ZipFile(mod_path) as zf:
                 safe_extract(zf, extract_tmp, skip_prefix="META-INF/", module_id=module_id)
 
-            shutil.rmtree(target_dir)
+            if backup.exists():
+                shutil.rmtree(backup)
+            target_dir.rename(backup)
+            swapped = True
             shutil.move(str(extract_tmp), str(target_dir))
 
             # Preserva o estado proprio do modulo entre versoes — o .mod
@@ -484,15 +497,16 @@ class PackageManager:
             from app.package_manager.config_migration import run_config_migration
             await run_config_migration(module_id, from_version, target_dir)
         except Exception as exc:
-            # Attempt rollback from backup
-            if backup.exists():
+            if swapped:
                 try:
                     if target_dir.exists():
                         shutil.rmtree(target_dir)
-                    shutil.copytree(str(backup), str(target_dir))
+                    backup.rename(target_dir)
                     logger.info("Rollback to %s v%s succeeded.", module_id, from_version)
-                except Exception:
-                    pass
+                except Exception as rb_exc:
+                    logger.error("Rollback of %s failed; previous version kept at %s: %s",
+                                 module_id, backup, rb_exc)
+                await self._hot_reload()
             return self._fail_update(module_id, from_version, to_version,
                                      f"Update failed: {exc}")
 
@@ -601,7 +615,8 @@ class PackageManager:
             result.installed, result.invalid,
         )
 
-    def _call_uninstall_hook(self, module_id: str, entry) -> None:
+    async def _call_uninstall_hook(self, module_id: str, entry,
+                                   module_dir: Optional[Path] = None) -> None:
         """
         Invoke the module's uninstall() contract hook before physical deletion,
         giving the module a chance to clean up its own data (spec Fase 4 §11).
@@ -610,14 +625,15 @@ class PackageManager:
         if entry is None:
             return
         try:
-            manifest_path = self._installed / module_id / "manifest.yaml"
+            module_dir = module_dir or self._installed / module_id
+            manifest_path = module_dir / "manifest.yaml"
             if not manifest_path.is_file():
                 return
             raw = yaml.safe_load(manifest_path.read_text(encoding="utf-8")) or {}
             entry_backend = raw.get("entry_backend")
             if not entry_backend:
                 return
-            backend_file = self._installed / module_id / str(entry_backend)
+            backend_file = module_dir / str(entry_backend)
             from app.module_runtime.loader import ModuleLoadError, load_module_file
             try:
                 py_module = load_module_file(
@@ -627,7 +643,10 @@ class PackageManager:
             instance = getattr(py_module, "module", None)
             uninstall = getattr(instance, "uninstall", None)
             if callable(uninstall):
-                asyncio.run(uninstall())
+                # remove() já roda no event loop: asyncio.run() aqui sempre falhava.
+                result = uninstall()
+                if inspect.isawaitable(result):
+                    await result
                 logger.info("uninstall() hook executed for %s", module_id)
         except Exception as exc:
             logger.warning(

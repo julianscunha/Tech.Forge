@@ -17,6 +17,7 @@ from app.core.settings import settings as _settings
 from app.db.database import get_db
 from app.doc_engine import DocCompletenessChecker, doc_index, doc_indexer, doc_search
 from app.doc_engine.models import DocCategory
+from app.module_engine.manifest import is_valid_module_id
 
 router = APIRouter(prefix="/docs", tags=["developer-center"])
 
@@ -271,7 +272,7 @@ async def get_all_completeness() -> list[CompletenessReportRead]:
 async def get_module_completeness(module_id: str) -> CompletenessReportRead:
     """Returns the §16 completeness report for one module."""
     module_dir = _settings.MODULES_INSTALLED_PATH / module_id
-    if not module_dir.exists():
+    if not is_valid_module_id(module_id) or not module_dir.exists():
         raise HTTPException(404, f"Module not found: {module_id!r}")
     module_type = _get_module_type(module_id)
     report = DocCompletenessChecker.check(module_dir, module_type)
@@ -287,7 +288,7 @@ async def run_compliance_check(module_id: str) -> dict:
     only on issues that impact publication/consumption/maintenance.
     """
     module_dir = _settings.MODULES_INSTALLED_PATH / module_id
-    if not module_dir.exists():
+    if not is_valid_module_id(module_id) or not module_dir.exists():
         raise HTTPException(404, f"Module not found: {module_id!r}")
     module_type = _get_module_type(module_id)
     report = DocCompletenessChecker.check(module_dir, module_type)

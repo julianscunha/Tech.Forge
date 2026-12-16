@@ -119,52 +119,17 @@ def _pid_alive(pid: int) -> bool:
         return False
 
 
-def _win_child_pids(pid: int) -> list[int]:
-    """All live descendant PIDs of `pid` on Windows (via tasklist CSV)."""
-    try:
-        out = subprocess.run(
-            ["tasklist", "/FO", "CSV", "/NH"],
-            capture_output=True, timeout=15,
-        ).stdout.decode("utf-8", errors="ignore")
-    except Exception:
-        return []
-    # rows: "name","pid","session","n","mem"
-    rows = {}
-    import csv as _csv
-    import io
-    for row in _csv.reader(io.StringIO(out)):
-        if len(row) >= 3 and row[1].isdigit():
-            rows[int(row[1])] = int(row[3]) if row[3].isdigit() else 0
-    # BFS over parent→children (row[3] is PPID)
-    children = {}
-    for p, pp in rows.items():
-        children.setdefault(pp, []).append(p)
-    result, queue = [], [pid]
-    while queue:
-        current = queue.pop()
-        for child in children.get(current, []):
-            if child not in result:
-                result.append(child)
-                queue.append(child)
-    return result
-
-
 def _terminate(pid: int) -> bool:
     """
     Terminate a process we own AND all of its descendants.
 
     On Windows, npm.cmd spawns node → vite as a chain; killing only the top
-    PID leaves the actual server orphaned. So on win32 we kill the deepest
-    children first, then the process itself.
+    PID leaves the actual server orphaned. `taskkill /T` kills the whole tree.
     """
     if not _pid_alive(pid):
         return True
     try:
         if sys.platform == "win32":
-            tree = [p for p in _win_child_pids(pid) if _pid_alive(p)]
-            for child in reversed(tree):   # leaves first
-                subprocess.run(["taskkill", "/PID", str(child), "/F"],
-                               capture_output=True, timeout=15)
             subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"],
                            capture_output=True, timeout=15)
         else:

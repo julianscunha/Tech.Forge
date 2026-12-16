@@ -18,14 +18,16 @@ import hashlib
 import logging
 import zipfile
 from abc import ABC, abstractmethod
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Optional
 
 import httpx
 import yaml
 
 from app.core.settings import settings
+from app.module_engine.manifest import is_valid_module_id
 from app.package_manager.catalog_source import CatalogSource
+from app.package_manager.compatibility import _vt
 from app.package_manager.models import PackageInfo
 
 logger = logging.getLogger("techforge.repository")
@@ -88,10 +90,12 @@ class LocalRepositoryProvider(RepositoryProvider):
         return packages
 
     async def get_package(self, module_id: str, platform_version: str) -> Optional[PackageInfo]:
+        if not is_valid_module_id(module_id):
+            return None
         # Find the most recent .mod file for this module_id
         candidates = sorted(
             self._repo.glob(f"{module_id}-*.mod"),
-            key=lambda p: p.name,
+            key=_mod_version,
             reverse=True,
         )
         if not candidates:
@@ -100,9 +104,11 @@ class LocalRepositoryProvider(RepositoryProvider):
 
     async def fetch_mod_path(self, module_id: str) -> Optional[Path]:
         """Return path to the latest .mod file for module_id."""
+        if not is_valid_module_id(module_id):  # o id entra num glob de caminho
+            return None
         candidates = sorted(
             self._repo.glob(f"{module_id}-*.mod"),
-            key=lambda p: p.name,
+            key=_mod_version,
             reverse=True,
         )
         return candidates[0] if candidates else None
@@ -112,7 +118,7 @@ class LocalRepositoryProvider(RepositoryProvider):
         Accept a manually uploaded .mod file and store it in cache/.
         Returns the path to the stored file for immediate installation.
         """
-        dest = self._cache / filename
+        dest = self._cache / _safe_name(filename)
         dest.write_bytes(content)
         logger.info("Manual upload stored: %s (%d bytes)", dest, len(content))
         return dest
@@ -240,7 +246,7 @@ class OfficialCatalogProvider(RepositoryProvider):
             mod_url = f"{self._base_url}/{mod_url}"
 
         # Extract filename from URL for local cache
-        cache_filename = mod_url.split("/")[-1]
+        cache_filename = _safe_name(mod_url.split("/")[-1])
         cache_path = self._cache / cache_filename
 
         try:
@@ -547,3 +553,14 @@ class CustomCatalogProvider(RepositoryProvider):
                     await self._download_dir_contents(
                         client, subdir_response.json(), target_dir / entry["name"]
                     )
+
+
+def _mod_version(p: Path) -> tuple[int, ...]:
+    # "nome-1.10.0.mod" > "nome-1.9.0.mod": comparar o texto escolhia a 1.9.0.
+    return _vt(p.stem.split("-", 1)[-1])  # id é snake_case: o 1º "-" separa a versão
+
+
+def _safe_name(filename: str) -> str:
+    # Só o nome final: "..\\x" ou "../x" vindo de upload/catálogo escreveria fora do cache.
+    name = PureWindowsPath(filename).name
+    return name if name not in ("", ".", "..") else "package.mod"

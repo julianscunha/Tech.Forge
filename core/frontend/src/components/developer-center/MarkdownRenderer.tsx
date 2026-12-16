@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 import { cn } from '@/lib/utils'
 
@@ -16,7 +17,8 @@ interface Props {
 export function MarkdownRenderer({ content, className }: Props) {
   const ref = useRef<HTMLDivElement>(null)
 
-  const html = marked.parse(content) as string
+  // Docs vêm de módulos de terceiros: HTML cru no markdown executaria JS na origem do Core.
+  const html = DOMPurify.sanitize(marked.parse(content) as string)
 
   // Add copy buttons to code blocks after render
   useEffect(() => {

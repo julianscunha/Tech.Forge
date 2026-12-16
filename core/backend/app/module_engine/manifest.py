@@ -253,7 +253,7 @@ class ManifestParser:
 
         # ── 4. id format ──────────────────────────────────────────────────────
         module_id = str(raw["id"]).strip()
-        if not re.match(r"^[a-z][a-z0-9_]{1,63}$", module_id):
+        if not is_valid_module_id(module_id):
             raise ManifestError(
                 f"Module id must be lowercase snake_case, 2-64 chars, got: {module_id!r}"
             )
@@ -336,3 +336,8 @@ class ManifestParser:
             configuration_fields=parse_configuration_fields(raw),
             raw=raw,
         )
+
+
+def is_valid_module_id(module_id: str) -> bool:
+    # O id vira nome de pasta: fora desta regra abriria path traversal.
+    return bool(re.fullmatch(r"[a-z][a-z0-9_]{1,63}", module_id))
