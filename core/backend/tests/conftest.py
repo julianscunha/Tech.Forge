@@ -28,12 +28,21 @@ from typing import Any, Callable
 import pytest
 import yaml
 
+
 @pytest.fixture(scope="session", autouse=True)
 def _isolated_db_schema():
     """O banco temporário nasce vazio; testes que não sobem o app (lifespan) precisam do schema."""
     import asyncio
-    from app.db.database import init_db
-    asyncio.run(init_db())
+
+    from app.db.database import engine, init_db
+
+    async def _create():
+        await init_db()
+        # Conexões do pool ficariam presas a este loop (fechado ao sair do asyncio.run) e
+        # seguravam o lock do SQLite: "database is locked" / "Event loop is closed" no CI.
+        await engine.dispose()
+
+    asyncio.run(_create())
 
 
 BASE_MANIFEST: dict[str, Any] = {
