@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { LayoutDashboard, RefreshCw, AlertCircle, ShieldAlert } from 'lucide-react'
-import { platformApi, servicesApi } from '@/lib/api'
+import { platformApi, servicesApi, diagnosticsApi, dependenciesApi } from '@/lib/api'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { DraggableCard } from '@/components/dashboard/DraggableCard'
 import { CardVisibilityMenu } from '@/components/dashboard/CardVisibilityMenu'
@@ -154,7 +154,21 @@ function Skeleton({ className }: { className?: string }) {
 function HealthStrip({
   status, services,
 }: { status: PlatformStatus; services: { active: number; unavailable: number } | null }) {
-  const healthy = status.backend_status === 'online' && status.database_status === 'connected' && !status.safe_mode
+  // Mesmas consultas dos cards de falhas/bloqueios; null = não carregou, não conta como problema
+  const [failures, setFailures] = useState<number | null>(null)
+  const [blocked, setBlocked] = useState<number | null>(null)
+  useEffect(() => {
+    diagnosticsApi.errors(50).then((e) => setFailures(e.filter((x) => x.source === 'execution').length)).catch(() => {})
+    dependenciesApi.validateAll()
+      .then((r) => setBlocked(Object.values(r).filter((c) => c.some((x) => x.required && !x.passed)).length))
+      .catch(() => {})
+  }, [])
+  const platformOk = status.backend_status === 'online' && status.database_status === 'connected' && !status.safe_mode
+  const healthy = platformOk && !failures && !blocked
+  const issues = [
+    failures ? `${failures} ${failures === 1 ? 'falha de módulo' : 'falhas de módulos'}` : null,
+    blocked ? `${blocked} ${blocked === 1 ? 'dependência bloqueada' : 'dependências bloqueadas'}` : null,
+  ].filter(Boolean).join(' · ')
   return (
     <div className={cn(
       'flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 rounded-lg border bg-[hsl(var(--bg-elevated))]',
@@ -166,6 +180,7 @@ function HealthStrip({
       )}>
         {healthy ? 'Tudo operacional' : 'Atenção necessária'}
       </p>
+      {issues && <p className="text-xs text-[hsl(var(--warning))]">{issues}</p>}
       <span className="flex items-center gap-1.5 text-xs text-[hsl(var(--text-muted))]">
         Backend <StatusBadge status={status.backend_status} />
       </span>
