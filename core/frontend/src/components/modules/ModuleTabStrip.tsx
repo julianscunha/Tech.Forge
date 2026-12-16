@@ -31,7 +31,7 @@ function SlotPicker({ activeSlot, onSelect }: { activeSlot: number; onSelect: (s
         title="Escolher slot de abas"
         className={cn(
           'flex items-center justify-center w-6 h-6 my-1.5 ml-1 rounded-md text-[11px] font-semibold transition-colors',
-          'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))]',
+          'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))]',
           'hover:brightness-110',
         )}
       >

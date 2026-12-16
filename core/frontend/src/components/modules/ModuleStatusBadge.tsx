@@ -24,9 +24,7 @@ export function ModuleStatusBadge({ status, className }: Props) {
         className
       )}
     >
-      <span className={cn('w-1.5 h-1.5 rounded-full flex-shrink-0', cfg.dot,
-        status === 'INSTALLED' && 'animate-pulse'
-      )} />
+      <span className={cn('w-1.5 h-1.5 rounded-full flex-shrink-0', cfg.dot)} />
       {cfg.label}
     </span>
   )

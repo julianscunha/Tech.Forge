@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
+import { useDialog } from '@/hooks/useDialog'
 import { AlertTriangle, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -26,16 +27,18 @@ export function ConfirmDialog({
   onCancel,
 }: Props) {
   const [checked, setChecked] = useState(checkboxDefault)
+  const dialogRef = useDialog<HTMLDivElement>(onCancel)
+  const titleId = useId()
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-      <div className={cn(
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className={cn(
         'w-full max-w-md rounded-lg border border-[hsl(var(--border-subtle))]',
         'bg-[hsl(var(--bg-elevated))] shadow-lg flex flex-col',
       )}>
         {/* Header */}
         <div className="px-6 py-4 border-b border-[hsl(var(--border-subtle))] flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-[hsl(var(--text))]">
+          <h2 id={titleId} className="flex items-center gap-2 text-base font-semibold text-[hsl(var(--text))]">
             {danger && <AlertTriangle size={16} className="text-[hsl(var(--danger))]" />}
             {title}
           </h2>
@@ -84,7 +87,7 @@ export function ConfirmDialog({
               'px-3 py-1.5 rounded text-xs font-medium transition-colors',
               danger
                 ? 'bg-[hsl(var(--danger)/0.1)] text-[hsl(var(--danger))] hover:bg-[hsl(var(--danger)/0.2)]'
-                : 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))] hover:bg-[hsl(var(--accent)/0.2)]',
+                : 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))] hover:bg-[hsl(var(--accent)/0.2)]',
             )}
           >
             {confirmLabel}

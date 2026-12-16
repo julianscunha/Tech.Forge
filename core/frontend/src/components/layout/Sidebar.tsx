@@ -94,11 +94,16 @@ interface StaticItem {
   path:  string
 }
 
-const RAIL_ITEM = 'flex items-center h-9 rounded-md transition-colors select-none'
-const railItem = (expanded: boolean) => cn(RAIL_ITEM, expanded ? 'w-full gap-2.5 px-2.5' : 'w-9 justify-center')
+// Geometria igual retraída e expandida: com nav px-2 e item px-2.5, o ícone de 16px fica
+// centralizado nos 52px da barra e não se move; só a largura anima e o rótulo esmaece,
+// cortado pelo overflow do item (trocar layout no meio da transição dava o "pulo").
+const RAIL_ITEM = 'flex items-center w-full h-9 gap-2.5 px-2.5 rounded-md overflow-hidden transition-colors select-none'
 
-function RailLabel({ text }: { text: string }) {
-  return <span className="truncate text-sm whitespace-nowrap animate-fade-in">{text}</span>
+const fade = (visible: boolean) =>
+  cn('transition-opacity duration-150', visible ? 'opacity-100' : 'opacity-0')
+
+function RailLabel({ text, visible }: { text: string; visible: boolean }) {
+  return <span aria-hidden className={cn('truncate text-sm whitespace-nowrap', fade(visible))}>{text}</span>
 }
 
 function RailLink({ item, expanded }: { item: StaticItem; expanded: boolean }) {
@@ -110,14 +115,14 @@ function RailLink({ item, expanded }: { item: StaticItem; expanded: boolean }) {
       title={expanded ? undefined : item.label}
       aria-label={item.label}
       className={({ isActive }) => cn(
-        railItem(expanded),
+        RAIL_ITEM,
         isActive
-          ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))]'
+          ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))]'
           : 'text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text))] hover:bg-[hsl(var(--bg-subtle))]',
       )}
     >
       <Icon size={16} className="flex-shrink-0" />
-      {expanded && <RailLabel text={item.label} />}
+      <RailLabel text={item.label} visible={expanded} />
     </NavLink>
   )
 }
@@ -139,7 +144,7 @@ function ModuleLink({ mod, onPick }: { mod: NavModuleNode; onPick: () => void })
       className={({ isActive }) => cn(
         'flex items-center gap-2.5 mx-1 px-2.5 py-1.5 rounded text-sm transition-colors',
         isActive
-          ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))]'
+          ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))]'
           : 'text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text))] hover:bg-[hsl(var(--bg-subtle))]',
       )}
     >
@@ -219,17 +224,15 @@ export function Sidebar() {
           // Como no Windows: com um menu já aberto, passar o mouse troca de menu
           onPointerEnter={() => { if (menu && menu !== id) { setCategory(null); setMenu(id) } }}
           className={cn(
-            railItem(expanded),
+            RAIL_ITEM,
             open
               ? 'bg-[hsl(var(--bg-subtle))] text-[hsl(var(--text))]'
               : 'text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text))] hover:bg-[hsl(var(--bg-subtle))]',
           )}
         >
           <Icon size={16} className="flex-shrink-0" />
-          {expanded && <>
-            <RailLabel text={label} />
-            <ChevronRight size={12} className="ml-auto flex-shrink-0 text-[hsl(var(--text-subtle))]" />
-          </>}
+          <RailLabel text={label} visible={expanded} />
+          <ChevronRight size={12} className={cn('ml-auto flex-shrink-0 text-[hsl(var(--text-subtle))]', fade(expanded))} />
         </button>
         {open && (
           <div role="menu" aria-label={label} className={FLYOUT}>
@@ -253,24 +256,24 @@ export function Sidebar() {
       className={cn(
         'absolute inset-y-0 left-0 flex flex-col transition-[width,box-shadow] duration-200 ease-out',
         'bg-[hsl(var(--bg-elevated))] border-r border-[hsl(var(--border-subtle))]',
-        expanded ? 'w-[var(--sidebar-width)] shadow-xl items-stretch' : 'w-[var(--sidebar-collapsed-width)] items-center',
+        expanded ? 'w-[var(--sidebar-width)] shadow-xl' : 'w-[var(--sidebar-collapsed-width)]',
       )}
     >
       {/* Logo */}
       <div className={cn(
-        'flex items-center gap-2.5 h-[var(--header-height)] w-full flex-shrink-0 border-b border-[hsl(var(--border-subtle))]',
-        expanded ? 'px-3.5' : 'justify-center',
+        'flex items-center gap-2.5 px-3.5 h-[var(--header-height)] w-full flex-shrink-0 overflow-hidden',
+        'border-b border-[hsl(var(--border-subtle))]',
       )}>
         <div className="w-6 h-6 rounded-md bg-[hsl(var(--accent))] flex items-center justify-center flex-shrink-0" title="TechForge">
           <ChevronRight size={12} className="text-white" strokeWidth={2.5} />
         </div>
-        {expanded && <span className="font-semibold text-sm tracking-tight text-[hsl(var(--text))] whitespace-nowrap animate-fade-in">TechForge</span>}
+        <span aria-hidden className={cn('font-semibold text-sm tracking-tight text-[hsl(var(--text))] whitespace-nowrap', fade(expanded))}>TechForge</span>
       </div>
 
-      <nav className={cn('flex-1 flex flex-col gap-1 py-2', expanded ? 'px-2' : 'items-center')}>
+      <nav className="flex-1 flex flex-col gap-1 px-2 py-2">
         {CORE_ITEMS.map(item => <RailLink key={item.id} item={item} expanded={expanded} />)}
 
-        <div className={cn('my-1 border-t border-[hsl(var(--border-subtle))]', expanded ? 'mx-2' : 'w-6 self-center')} />
+        <div className="my-1 mx-1.5 border-t border-[hsl(var(--border-subtle))]" />
 
         {menuButton('apps', 'Aplicações', LayoutGrid, <>
           {appCategories.length === 0 && <EmptyRow text="Nenhuma aplicação ativa" />}
@@ -290,7 +293,7 @@ export function Sidebar() {
                 )}
               >
                 <span className="flex-1 truncate">{c.category}</span>
-                <span className="text-[10px] font-mono text-[hsl(var(--text-subtle))]">{c.modules.length}</span>
+                <span className="text-[11px] font-mono text-[hsl(var(--text-subtle))]">{c.modules.length}</span>
                 <ChevronRight size={12} className="text-[hsl(var(--text-subtle))]" />
               </button>
               {category === c.category && (
@@ -307,7 +310,7 @@ export function Sidebar() {
           {services.map(m => <ModuleLink key={m.module_id} mod={m} onPick={closeAll} />)}
         </>)}
 
-        <div className={cn('my-1 border-t border-[hsl(var(--border-subtle))]', expanded ? 'mx-2' : 'w-6 self-center')} />
+        <div className="my-1 mx-1.5 border-t border-[hsl(var(--border-subtle))]" />
 
         {PLATFORM_ITEMS.map(item => <RailLink key={item.id} item={item} expanded={expanded} />)}
       </nav>
@@ -324,7 +327,7 @@ export function Sidebar() {
             className="w-2 h-2 rounded-full bg-[hsl(var(--accent))]"
           />
         )}
-        <p className="text-[9px] font-mono text-[hsl(var(--text-subtle))]">v{version ?? '…'}</p>
+        <p className="text-[11px] font-mono text-[hsl(var(--text-subtle))]">v{version ?? '…'}</p>
       </div>
     </aside>
     </div>

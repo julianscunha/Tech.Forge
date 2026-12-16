@@ -42,7 +42,7 @@ export function ResourceUsageCard() {
             </p>
           </div>
           <div className="w-8 h-8 rounded-md bg-[hsl(var(--accent-muted))] flex items-center justify-center flex-shrink-0">
-            <Cpu size={15} className="text-[hsl(var(--accent))]" />
+            <Cpu size={15} className="text-[hsl(var(--accent-text))]" />
           </div>
         </div>
       </button>
@@ -54,7 +54,7 @@ export function ResourceUsageCard() {
             usedPercent={diskPercent}
             label={`Disco: ${formatBytes(data.disk_used_bytes)} / ${formatBytes(data.disk_total_bytes)}`}
           />
-          <p className="text-[10px] text-[hsl(var(--text-subtle))]">Atualiza a cada 20s</p>
+          <p className="text-[11px] text-[hsl(var(--text-subtle))]">Atualiza a cada 20s</p>
         </div>
       )}
     </div>

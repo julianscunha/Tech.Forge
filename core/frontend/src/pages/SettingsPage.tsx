@@ -58,7 +58,7 @@ export function SettingsPage() {
   return (
     <div className="max-w-3xl mx-auto px-6 pt-4 pb-6 space-y-6">
       <div className="flex items-center gap-2">
-        <Settings size={18} className="text-[hsl(var(--accent))]" />
+        <Settings size={18} className="text-[hsl(var(--accent-text))]" />
         <h1 className="text-lg font-semibold text-[hsl(var(--text))]">Configurações</h1>
       </div>
 
@@ -73,7 +73,7 @@ export function SettingsPage() {
             className={cn(
               'flex-shrink-0 px-3 py-1.5 rounded text-xs font-medium transition-colors',
               developerMode
-                ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))]'
+                ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))]'
                 : 'bg-[hsl(var(--bg))] border border-[hsl(var(--border-subtle))] text-[hsl(var(--text-muted))]'
             )}
           >
@@ -99,7 +99,7 @@ export function SettingsPage() {
                 Recarregar módulos
               </button>
               {rescanMessage && (
-                <span className="text-[10px] text-[hsl(var(--text-muted))]">{rescanMessage}</span>
+                <span className="text-[11px] text-[hsl(var(--text-muted))]">{rescanMessage}</span>
               )}
             </div>
           </div>
@@ -152,7 +152,7 @@ export function SettingsPage() {
       <Card icon={Settings} title="Configuração efetiva da plataforma">
         {config ? (
           <pre className={cn(
-            'text-[10px] font-mono leading-relaxed',
+            'text-[11px] font-mono leading-relaxed',
             'bg-[hsl(var(--bg))] border border-[hsl(var(--border-subtle))]',
             'rounded p-3 overflow-x-auto whitespace-pre-wrap',
             'text-[hsl(var(--text-muted))]'

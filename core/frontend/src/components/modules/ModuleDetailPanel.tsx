@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
+import { useDialog } from '@/hooks/useDialog'
 import { X, AlertCircle, AlertTriangle, ShieldAlert, Terminal } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ModuleStatusBadge } from './ModuleStatusBadge'
@@ -36,13 +37,16 @@ export function ModuleDetailPanel({ module, developerMode, onClose }: Props) {
     moduleTrustApi.get(module.module_id).then(setTrust).catch(() => setTrust(null))
   }, [module.module_id])
 
+  const dialogRef = useDialog<HTMLDivElement>(onClose)
+  const titleId = useId()
+
   return (
     <div className="fixed inset-0 z-50 flex items-stretch justify-end" onClick={onClose}>
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" />
 
       {/* Panel */}
-      <div
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId}
         className={cn(
           'relative z-10 w-full max-w-md flex flex-col',
           'bg-[hsl(var(--bg-elevated))] border-l border-[hsl(var(--border))]',
@@ -54,12 +58,12 @@ export function ModuleDetailPanel({ module, developerMode, onClose }: Props) {
         <div className="flex items-center justify-between px-5 py-4 border-b border-[hsl(var(--border-subtle))]">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-md bg-[hsl(var(--accent-muted))] flex items-center justify-center">
-              <span className="text-xs font-bold text-[hsl(var(--accent))]">
+              <span className="text-xs font-bold text-[hsl(var(--accent-text))]">
                 {module.category.slice(0, 2).toUpperCase()}
               </span>
             </div>
             <div>
-              <p className="text-sm font-semibold text-[hsl(var(--text))]">{module.name}</p>
+              <p id={titleId} className="text-sm font-semibold text-[hsl(var(--text))]">{module.name}</p>
               <p className="text-xs font-mono text-[hsl(var(--text-muted))]">{module.module_id}</p>
             </div>
           </div>
@@ -218,11 +222,11 @@ export function ModuleDetailPanel({ module, developerMode, onClose }: Props) {
               {module.manifest_raw && (
                 <Section title="Manifesto Raw (Developer Mode)">
                   <div className="flex items-center gap-1.5 mb-2">
-                    <Terminal size={11} className="text-[hsl(var(--accent))]" />
-                    <span className="text-[10px] font-medium text-[hsl(var(--accent))]">manifest.yaml</span>
+                    <Terminal size={11} className="text-[hsl(var(--accent-text))]" />
+                    <span className="text-[11px] font-medium text-[hsl(var(--accent-text))]">manifest.yaml</span>
                   </div>
                   <pre className={cn(
-                    'text-[10px] font-mono leading-relaxed',
+                    'text-[11px] font-mono leading-relaxed',
                     'bg-[hsl(var(--bg))] border border-[hsl(var(--border-subtle))]',
                     'rounded p-3 overflow-x-auto whitespace-pre-wrap',
                     'text-[hsl(var(--text-muted))]'
@@ -243,7 +247,7 @@ export function ModuleDetailPanel({ module, developerMode, onClose }: Props) {
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-[10px] font-medium uppercase tracking-widest text-[hsl(var(--text-subtle))] mb-1.5">
+    <p className="text-[11px] font-medium uppercase tracking-widest text-[hsl(var(--text-subtle))] mb-1.5">
       {children}
     </p>
   )
@@ -264,7 +268,7 @@ function Field({ label, value, mono = false }: { label: string; value: string; m
       <span className="text-xs text-[hsl(var(--text-muted))] flex-shrink-0">{label}</span>
       <span className={cn(
         'text-xs text-[hsl(var(--text))] truncate text-right',
-        mono && 'font-mono text-[hsl(var(--accent))]'
+        mono && 'font-mono text-[hsl(var(--accent-text))]'
       )}>
         {value}
       </span>

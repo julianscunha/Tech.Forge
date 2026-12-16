@@ -143,7 +143,7 @@ export function CatalogFilterBar({ onChange, onManageSources }: Props) {
                 className={cn(
                   'px-2.5 py-1 rounded text-xs font-medium transition-colors',
                   selectedSources.includes(source.value)
-                    ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))]'
+                    ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))]'
                     : 'bg-[hsl(var(--bg-elevated))] text-[hsl(var(--text-muted))] hover:bg-[hsl(var(--border-subtle))]',
                 )}
               >
@@ -164,7 +164,7 @@ export function CatalogFilterBar({ onChange, onManageSources }: Props) {
                 className={cn(
                   'px-2.5 py-1 rounded text-xs font-medium transition-colors',
                   selectedTrustLevels.includes(level.value)
-                    ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))]'
+                    ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))]'
                     : 'bg-[hsl(var(--bg-elevated))] text-[hsl(var(--text-muted))] hover:bg-[hsl(var(--border-subtle))]',
                 )}
               >

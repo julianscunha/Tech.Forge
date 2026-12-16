@@ -20,7 +20,7 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
   return (
     <span className={cn('flex items-center gap-1.5', className)}>
       <span
-        className={cn('w-1.5 h-1.5 rounded-full flex-shrink-0', config.dotClass, 'animate-pulse')}
+        className={cn('w-1.5 h-1.5 rounded-full flex-shrink-0', config.dotClass)}
       />
       <span className={cn('text-xs font-medium', config.textClass)}>{config.label}</span>
     </span>

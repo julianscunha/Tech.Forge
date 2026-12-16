@@ -48,7 +48,7 @@ export function CardVisibilityMenu() {
             'rounded-lg shadow-lg p-2',
           )}
         >
-          <p className="text-[10px] uppercase tracking-wide text-[hsl(var(--text-subtle))] px-2 py-1">
+          <p className="text-[11px] uppercase tracking-wide text-[hsl(var(--text-subtle))] px-2 py-1">
             Mostrar cards
           </p>
           {DASHBOARD_CARD_IDS.map((id) => (

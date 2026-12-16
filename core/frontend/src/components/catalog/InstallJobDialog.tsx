@@ -1,4 +1,5 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useId, useEffect, useState, useCallback } from 'react'
+import { useDialog } from '@/hooks/useDialog'
 import { X, RefreshCw, CheckCircle2, AlertCircle } from 'lucide-react'
 import { installJobApi } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -86,16 +87,19 @@ export function InstallJobDialog({
   const isFailed = job?.phase === 'FAILED'
   const isLoading = !job || (job.phase !== 'DONE' && job.phase !== 'FAILED')
 
+  const dialogRef = useDialog<HTMLDivElement>(onClose)
+  const titleId = useId()
+
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-      <div className={cn(
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className={cn(
         'w-full max-w-md rounded-lg border border-[hsl(var(--border-subtle))]',
         'bg-[hsl(var(--bg-elevated))] shadow-lg',
         'flex flex-col',
       )}>
         {/* Header */}
         <div className="px-6 py-4 border-b border-[hsl(var(--border-subtle))] flex items-center justify-between">
-          <h2 className="text-base font-semibold text-[hsl(var(--text))]">
+          <h2 id={titleId} className="text-base font-semibold text-[hsl(var(--text))]">
             Instalando "{moduleName}"
           </h2>
           <button
@@ -135,7 +139,7 @@ export function InstallJobDialog({
           {isLoading && (
             <div className="space-y-3">
               <div className="flex items-center gap-3">
-                <RefreshCw size={16} className="text-[hsl(var(--accent))] animate-spin" />
+                <RefreshCw size={16} className="text-[hsl(var(--accent-text))] animate-spin" />
                 <div className="flex-1">
                   <p className="text-sm font-medium text-[hsl(var(--text))]">
                     {job ? PHASE_LABELS[job.phase] : 'Iniciando...'}
@@ -166,7 +170,7 @@ export function InstallJobDialog({
               }}
               className={cn(
                 'ml-auto px-4 py-2 rounded text-sm font-medium',
-                'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))]',
+                'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))]',
                 'hover:bg-[hsl(var(--accent)/0.2)] transition-colors',
               )}
             >
@@ -190,7 +194,7 @@ export function InstallJobDialog({
                 disabled={isRetrying}
                 className={cn(
                   'ml-auto px-4 py-2 rounded text-sm font-medium',
-                  'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))]',
+                  'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))]',
                   'hover:bg-[hsl(var(--accent)/0.2)] transition-colors',
                   'disabled:opacity-50 disabled:cursor-not-allowed',
                 )}

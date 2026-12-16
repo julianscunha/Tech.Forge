@@ -100,11 +100,11 @@ export function DocSearch({ onSelect }: Props) {
                 'hover:bg-[hsl(var(--bg-subtle))] transition-colors border-b border-[hsl(var(--border-subtle))] last:border-0',
               )}
             >
-              <FileText size={13} className="text-[hsl(var(--accent))] flex-shrink-0 mt-0.5" />
+              <FileText size={13} className="text-[hsl(var(--accent-text))] flex-shrink-0 mt-0.5" />
               <div className="min-w-0">
                 <div className="flex items-center gap-2 mb-0.5">
                   <span className="text-xs font-medium text-[hsl(var(--text))] truncate">{r.title}</span>
-                  <span className="text-[10px] text-[hsl(var(--text-subtle))] flex-shrink-0">
+                  <span className="text-[11px] text-[hsl(var(--text-subtle))] flex-shrink-0">
                     {CATEGORY_LABELS[r.category] ?? r.category}
                   </span>
                 </div>

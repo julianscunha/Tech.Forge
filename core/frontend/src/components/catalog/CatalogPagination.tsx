@@ -112,7 +112,7 @@ export function CatalogPagination({
                     className={cn(
                       'px-2 py-1 rounded text-xs font-medium transition-colors',
                       p === page
-                        ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))]'
+                        ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))]'
                         : 'bg-[hsl(var(--bg-elevated))] text-[hsl(var(--text-muted))] hover:bg-[hsl(var(--bg))]',
                     )}
                   >

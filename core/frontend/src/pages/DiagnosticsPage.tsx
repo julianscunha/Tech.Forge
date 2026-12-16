@@ -65,7 +65,7 @@ export function DiagnosticsPage() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-lg font-semibold text-[hsl(var(--text))] tracking-tight flex items-center gap-2">
-              <Activity size={17} className="text-[hsl(var(--accent))]" />
+              <Activity size={17} className="text-[hsl(var(--accent-text))]" />
               Diagnostics
             </h1>
             <p className="text-sm text-[hsl(var(--text-muted))] mt-0.5">

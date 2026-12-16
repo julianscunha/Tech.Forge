@@ -1,3 +1,5 @@
+import { useId } from 'react'
+import { useDialog } from '@/hooks/useDialog'
 import { X, ExternalLink, ShieldCheck, Hash } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { CompatibilityBadge } from './CompatibilityBadge'
@@ -10,11 +12,14 @@ interface Props {
 }
 
 export function PackageDetailPanel({ pkg, onClose }: Props) {
+  const dialogRef = useDialog<HTMLDivElement>(onClose)
+  const titleId = useId()
+
   return (
     <div className="fixed inset-0 z-50 flex items-stretch justify-end" onClick={onClose}>
       <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" />
 
-      <div
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId}
         className={cn(
           'relative z-10 w-full max-w-md flex flex-col',
           'bg-[hsl(var(--bg-elevated))] border-l border-[hsl(var(--border))]',
@@ -26,12 +31,12 @@ export function PackageDetailPanel({ pkg, onClose }: Props) {
         <div className="flex items-center justify-between px-5 py-4 border-b border-[hsl(var(--border-subtle))]">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg bg-[hsl(var(--accent-muted))] flex items-center justify-center">
-              <span className="text-xs font-bold text-[hsl(var(--accent))]">
+              <span className="text-xs font-bold text-[hsl(var(--accent-text))]">
                 {pkg.category.slice(0, 2).toUpperCase()}
               </span>
             </div>
             <div>
-              <p className="text-sm font-semibold text-[hsl(var(--text))]">{pkg.name}</p>
+              <p id={titleId} className="text-sm font-semibold text-[hsl(var(--text))]">{pkg.name}</p>
               <p className="text-xs font-mono text-[hsl(var(--text-muted))]">{pkg.module_id}</p>
             </div>
           </div>
@@ -51,12 +56,12 @@ export function PackageDetailPanel({ pkg, onClose }: Props) {
             <CompatibilityBadge level={pkg.compatibility} />
             <TrustBadge level={pkg.trust_level} />
             {pkg.is_installed && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-[hsl(var(--success)/0.12)] text-[hsl(var(--success))]">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[hsl(var(--success)/0.12)] text-[hsl(var(--success))]">
                 Instalado
               </span>
             )}
             {pkg.has_update && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-[hsl(var(--warning)/0.12)] text-[hsl(var(--warning))]">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[hsl(var(--warning)/0.12)] text-[hsl(var(--warning))]">
                 Atualização disponível
               </span>
             )}
@@ -102,12 +107,12 @@ export function PackageDetailPanel({ pkg, onClose }: Props) {
                 <span className="text-xs text-[hsl(var(--text-muted))] flex items-center gap-1 flex-shrink-0">
                   <Hash size={11} /> Checksum
                 </span>
-                <span className="text-[10px] font-mono text-[hsl(var(--text-subtle))] truncate text-right">
+                <span className="text-[11px] font-mono text-[hsl(var(--text-subtle))] truncate text-right">
                   {pkg.checksum ? pkg.checksum.slice(0, 20) + '…' : '—'}
                 </span>
               </div>
             </div>
-            <p className="text-[10px] text-[hsl(var(--text-subtle))] mt-2 italic">
+            <p className="text-[11px] text-[hsl(var(--text-subtle))] mt-2 italic">
               Assinatura digital disponível na Fase 5.
             </p>
           </Section>
@@ -117,13 +122,13 @@ export function PackageDetailPanel({ pkg, onClose }: Props) {
             <Section title="Links">
               {pkg.homepage && (
                 <a href={pkg.homepage} target="_blank" rel="noreferrer"
-                  className="flex items-center gap-1.5 text-xs text-[hsl(var(--accent))] hover:underline">
+                  className="flex items-center gap-1.5 text-xs text-[hsl(var(--accent-text))] hover:underline">
                   <ExternalLink size={11} /> Homepage
                 </a>
               )}
               {pkg.documentation && (
                 <a href={pkg.documentation} target="_blank" rel="noreferrer"
-                  className="flex items-center gap-1.5 text-xs text-[hsl(var(--accent))] hover:underline">
+                  className="flex items-center gap-1.5 text-xs text-[hsl(var(--accent-text))] hover:underline">
                   <ExternalLink size={11} /> Documentation
                 </a>
               )}
@@ -138,7 +143,7 @@ export function PackageDetailPanel({ pkg, onClose }: Props) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-[10px] font-medium uppercase tracking-widest text-[hsl(var(--text-subtle))] mb-2">
+      <p className="text-[11px] font-medium uppercase tracking-widest text-[hsl(var(--text-subtle))] mb-2">
         {title}
       </p>
       <div className="space-y-1.5">{children}</div>
@@ -151,7 +156,7 @@ function Field({ label, value, mono = false }: { label: string; value: string; m
     <div className="flex items-center justify-between gap-4">
       <span className="text-xs text-[hsl(var(--text-muted))] flex-shrink-0">{label}</span>
       <span className={cn('text-xs truncate text-right',
-        mono ? 'font-mono text-[hsl(var(--accent))]' : 'text-[hsl(var(--text))]'
+        mono ? 'font-mono text-[hsl(var(--accent-text))]' : 'text-[hsl(var(--text))]'
       )}>{value}</span>
     </div>
   )

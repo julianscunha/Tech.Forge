@@ -129,7 +129,7 @@ export function ModuleHost({ moduleId: moduleIdProp }: ModuleHostProps = {}) {
         </p>
         <Link
           to="/modules"
-          className="text-xs text-[hsl(var(--accent))] hover:underline inline-flex items-center gap-1"
+          className="text-xs text-[hsl(var(--accent-text))] hover:underline inline-flex items-center gap-1"
         >
           <ArrowLeft size={12} /> Voltar para Módulos
         </Link>

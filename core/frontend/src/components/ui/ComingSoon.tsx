@@ -18,7 +18,7 @@ export function ComingSoon({ icon: Icon = Construction, title, description, phas
       </div>
       <h2 className="text-base font-semibold text-[hsl(var(--text))] mb-1">{title}</h2>
       <p className="text-sm text-[hsl(var(--text-muted))] max-w-xs mb-3">{description}</p>
-      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))]">
+      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))]">
         {phase}
       </span>
     </div>

@@ -55,9 +55,9 @@ export function NotificationBell() {
           <span
             data-testid="unread-badge"
             className={cn(
-              'absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] px-[3px]',
-              'flex items-center justify-center rounded-full text-[9px] font-semibold leading-none',
-              'bg-red-500 text-white'
+              'absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-[4px]',
+              'flex items-center justify-center rounded-full text-[11px] font-semibold leading-none',
+              'bg-red-600 text-white'
             )}
           >
             {unreadCount > 99 ? '99+' : unreadCount}
@@ -120,7 +120,7 @@ export function NotificationBell() {
                           {n.message}
                         </span>
                       )}
-                      <span className="block text-[10px] text-[hsl(var(--text-subtle))] mt-0.5">
+                      <span className="block text-[11px] text-[hsl(var(--text-subtle))] mt-0.5">
                         {formatDateTime(n.created_at, timezone)}
                       </span>
                     </span>

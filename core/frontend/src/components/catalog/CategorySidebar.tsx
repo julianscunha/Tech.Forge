@@ -38,7 +38,7 @@ export function CategorySidebar({ selected, onSelect, loading = false }: Props) 
           className={cn(
             'w-full text-left px-3 py-2 rounded text-sm transition-colors disabled:opacity-50',
             selected === null
-              ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))] font-medium'
+              ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))] font-medium'
               : 'text-[hsl(var(--text-muted))] hover:bg-[hsl(var(--bg-elevated))]',
           )}
         >
@@ -47,7 +47,7 @@ export function CategorySidebar({ selected, onSelect, loading = false }: Props) 
             <span className={cn(
               'text-xs font-medium px-2 py-0.5 rounded-full',
               selected === null
-                ? 'bg-[hsl(var(--accent)/0.2)] text-[hsl(var(--accent))]'
+                ? 'bg-[hsl(var(--accent)/0.2)] text-[hsl(var(--accent-text))]'
                 : 'bg-[hsl(var(--bg-elevated))] text-[hsl(var(--text-subtle))]',
             )}>
               {totalCount}
@@ -69,7 +69,7 @@ export function CategorySidebar({ selected, onSelect, loading = false }: Props) 
               className={cn(
                 'w-full text-left px-3 py-2 rounded text-sm transition-colors disabled:opacity-50',
                 selected === cat.name
-                  ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))] font-medium'
+                  ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))] font-medium'
                   : 'text-[hsl(var(--text-muted))] hover:bg-[hsl(var(--bg-elevated))]',
               )}
             >
@@ -78,7 +78,7 @@ export function CategorySidebar({ selected, onSelect, loading = false }: Props) 
                 <span className={cn(
                   'text-xs font-medium px-2 py-0.5 rounded-full',
                   selected === cat.name
-                    ? 'bg-[hsl(var(--accent)/0.2)] text-[hsl(var(--accent))]'
+                    ? 'bg-[hsl(var(--accent)/0.2)] text-[hsl(var(--accent-text))]'
                     : 'bg-[hsl(var(--bg-elevated))] text-[hsl(var(--text-subtle))]',
                 )}>
                   {cat.count}

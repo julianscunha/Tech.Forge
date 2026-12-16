@@ -32,7 +32,7 @@ export function ModuleCard({ module, developerMode, completeness, trust, onClick
         <div className="flex items-center gap-2.5 min-w-0">
           {/* Category dot */}
           <div className="w-7 h-7 rounded-md bg-[hsl(var(--accent-muted))] flex items-center justify-center flex-shrink-0">
-            <span className="text-[10px] font-bold text-[hsl(var(--accent))]">
+            <span className="text-[11px] font-bold text-[hsl(var(--accent-text))]">
               {module.category.slice(0, 2).toUpperCase()}
             </span>
           </div>
@@ -74,7 +74,7 @@ export function ModuleCard({ module, developerMode, completeness, trust, onClick
           contraste quase nulo contra bg-elevated do card, a tag ficava
           visualmente "sumindo" ao lado do ModuleTypeBadge (que é colorido) */}
       <div className="flex flex-wrap items-center gap-2 mt-2.5">
-        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium
+        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium
           bg-[hsl(var(--bg-subtle))] text-[hsl(var(--text-muted))] border border-[hsl(var(--border-subtle))]">
           {module.category}
         </span>
@@ -84,7 +84,7 @@ export function ModuleCard({ module, developerMode, completeness, trust, onClick
         {trust && <TrustBadge level={trust.trust_level} />}
 
         {hasIssues && (
-          <span className="flex items-center gap-1 text-[10px] text-[hsl(var(--danger))]">
+          <span className="flex items-center gap-1 text-[11px] text-[hsl(var(--danger))]">
             <AlertCircle size={10} />
             {module.errors.length} {module.errors.length === 1 ? 'erro' : 'erros'}
           </span>
@@ -92,7 +92,7 @@ export function ModuleCard({ module, developerMode, completeness, trust, onClick
 
         {/* Developer Mode: show module_id */}
         {developerMode && (
-          <span className="ml-auto text-[10px] font-mono text-[hsl(var(--text-subtle))]">
+          <span className="ml-auto text-[11px] font-mono text-[hsl(var(--text-subtle))]">
             {module.module_id}
           </span>
         )}

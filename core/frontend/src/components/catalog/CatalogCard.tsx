@@ -63,7 +63,7 @@ export function CatalogCard({
           'w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5',
           'bg-[hsl(var(--accent-muted))]',
         )}>
-          <span className="text-[11px] font-bold text-[hsl(var(--accent))]">
+          <span className="text-[11px] font-bold text-[hsl(var(--accent-text))]">
             {module.name.slice(0, 2).toUpperCase()}
           </span>
         </div>
@@ -72,7 +72,7 @@ export function CatalogCard({
           {/* Title row */}
           <div className="flex items-center gap-2 flex-wrap mb-0.5">
             <span className="text-sm font-medium text-[hsl(var(--text))] truncate">{module.name}</span>
-            <span className="text-[10px] font-mono text-[hsl(var(--text-subtle))]">
+            <span className="text-[11px] font-mono text-[hsl(var(--text-subtle))]">
               v{module.version}
             </span>
           </div>
@@ -90,16 +90,16 @@ export function CatalogCard({
           {/* Badges */}
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             <TrustBadge level={module.trust_level} />
-            <span className="inline-flex items-center gap-1 text-[10px] text-[hsl(var(--text-subtle))]">
+            <span className="inline-flex items-center gap-1 text-[11px] text-[hsl(var(--text-subtle))]">
               {sourceLabel}
             </span>
             {conflictCount && conflictCount > 1 && (
-              <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-[hsl(var(--warning)/0.1)] text-[hsl(var(--warning))]">
+              <span className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded bg-[hsl(var(--warning)/0.1)] text-[hsl(var(--warning))]">
                 Disponível em {conflictCount}
               </span>
             )}
             {module.is_installed && (
-              <span className="inline-flex items-center gap-1 text-[10px] text-[hsl(var(--success))]">
+              <span className="inline-flex items-center gap-1 text-[11px] text-[hsl(var(--success))]">
                 <Check size={10} /> Instalado
               </span>
             )}
@@ -147,7 +147,7 @@ export function CatalogCard({
             />
           )}
           {module.is_installed && !module.has_update && (
-            <span className="text-[10px] text-[hsl(var(--text-subtle))]">Instalado</span>
+            <span className="text-[11px] text-[hsl(var(--text-subtle))]">Instalado</span>
           )}
         </div>
       </div>
@@ -159,7 +159,7 @@ export function CatalogCard({
 type Variant = 'primary' | 'accent' | 'danger' | 'muted'
 
 const variantCls: Record<Variant, string> = {
-  primary: 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))] hover:bg-[hsl(var(--accent)/0.2)]',
+  primary: 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))] hover:bg-[hsl(var(--accent)/0.2)]',
   accent:  'bg-[hsl(var(--warning)/0.1)] text-[hsl(var(--warning))] hover:bg-[hsl(var(--warning)/0.2)]',
   danger:  'bg-[hsl(var(--danger)/0.1)] text-[hsl(var(--danger))] hover:bg-[hsl(var(--danger)/0.2)]',
   muted:   'bg-[hsl(var(--bg-subtle))] text-[hsl(var(--text-muted))] hover:bg-[hsl(var(--bg-subtle))]/70',

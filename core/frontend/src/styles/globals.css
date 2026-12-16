@@ -18,13 +18,15 @@
   --border-subtle: 220 13% 93%;
 
   --text:          222 20% 12%;
-  --text-muted:    222 10% 40%;
-  --text-subtle:   222 8% 60%;
+  /* Contraste WCAG AA (>=4.5:1) contra bg, bg-subtle e bg-elevated */
+  --text-muted:    222 10% 36%;
+  --text-subtle:   222 8% 44%;
 
-  --accent:        239 84% 67%;
-  --accent-hover:  239 84% 60%;
+  --accent:        239 84% 60%;
+  --accent-hover:  239 84% 54%;
   --accent-muted:  239 84% 96%;
   --accent-fg:     0 0% 100%;
+  --accent-text:   239 84% 60%; /* destaque usado como texto */
 
   --success:       142 76% 36%;
   --warning:       38 92% 50%;
@@ -45,13 +47,17 @@
   --border-subtle: 222 15% 17%;
 
   --text:          220 15% 92%;
-  --text-muted:    220 8% 55%;
-  --text-subtle:   220 6% 38%;
+  /* Contraste WCAG AA (>=4.5:1) contra bg, bg-subtle e bg-elevated */
+  --text-muted:    220 8% 64%;
+  --text-subtle:   220 6% 56%;
 
-  --accent:        239 84% 67%;
-  --accent-hover:  239 84% 72%;
+  --accent:        239 84% 62%;
+  --accent-hover:  239 84% 67%;
   --accent-muted:  239 50% 20%;
   --accent-fg:     0 0% 100%;
+  /* No escuro o destaque como texto precisa ser mais claro que o de fundo de botão
+     (branco sobre ele): um token só não passa nos dois. */
+  --accent-text:   239 84% 74%;
 
   --success:       142 60% 45%;
   --warning:       38 92% 50%;
@@ -121,6 +127,27 @@ body {
   animation: slide-in-right 0.22s ease-out;
 }
 
+/* Movimento reduzido: troca deslocamento por fade curto (a mudança de estado continua
+   visível), para o pulso dos skeletons e faz a sidebar expandir sem animar a largura. */
+@keyframes opacity-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-slide-in-right,
+  .animate-slide-in-left {
+    animation: opacity-in 0.15s ease-out;
+  }
+  .animate-pulse {
+    animation: none;
+  }
+  .sidebar-transition,
+  aside {
+    transition-duration: 0s !important;
+  }
+}
+
 /* ── Developer Center — Markdown prose ─────────────────────────────────────── */
 .prose-techforge {
   color: hsl(var(--text));
@@ -132,19 +159,23 @@ body {
 .prose-techforge h2 { font-size: 1.15rem; font-weight: 600; margin: 2rem 0 0.75rem; color: hsl(var(--text)); }
 .prose-techforge h3 { font-size: 1rem; font-weight: 600; margin: 1.5rem 0 0.5rem; color: hsl(var(--text)); }
 .prose-techforge h4 { font-size: 0.9rem; font-weight: 600; margin: 1rem 0 0.4rem; color: hsl(var(--text-muted)); }
+/* Medida de leitura confortável (65ch) */
+.prose-techforge p, .prose-techforge li { max-width: 65ch; }
 .prose-techforge p  { margin: 0 0 1rem; color: hsl(var(--text-muted)); }
 .prose-techforge ul, .prose-techforge ol { margin: 0 0 1rem 1.25rem; color: hsl(var(--text-muted)); }
 .prose-techforge li { margin-bottom: 0.25rem; }
-.prose-techforge a  { color: hsl(var(--accent)); text-decoration: underline; text-underline-offset: 2px; }
-.prose-techforge a:hover { color: hsl(var(--accent-hover)); }
+.prose-techforge a  { color: hsl(var(--accent-text)); text-decoration: underline; text-underline-offset: 2px; }
+.prose-techforge a:hover { color: hsl(var(--text)); }
 .prose-techforge strong { color: hsl(var(--text)); font-weight: 600; }
+/* Texto sobre fundo colorido: cor de texto plena, não cinza */
+.prose-techforge blockquote p { color: hsl(var(--text)); }
 .prose-techforge blockquote {
-  border-left: 3px solid hsl(var(--accent));
+  border: 1px solid hsl(var(--accent) / 0.35);
   margin: 1rem 0;
   padding: 0.5rem 1rem;
   background: hsl(var(--accent-muted));
-  border-radius: 0 6px 6px 0;
-  color: hsl(var(--text-muted));
+  border-radius: 6px;
+  color: hsl(var(--text));
   font-style: italic;
 }
 .prose-techforge table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 13px; }
@@ -155,7 +186,7 @@ body {
   font-family: 'DM Mono', monospace;
   font-size: 12px;
   background: hsl(var(--bg-subtle));
-  color: hsl(var(--accent));
+  color: hsl(var(--accent-text));
   padding: 1px 5px;
   border-radius: 4px;
   border: 1px solid hsl(var(--border-subtle));

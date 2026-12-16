@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useId, useEffect, useState } from 'react'
+import { useDialog } from '@/hooks/useDialog'
 import { X, Plus, Check, AlertCircle, RefreshCw } from 'lucide-react'
 import { catalogApi } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -67,16 +68,19 @@ export function CatalogSourcesPanel({ onClose, onRefresh }: Props) {
     }
   }
 
+  const dialogRef = useDialog<HTMLDivElement>(onClose)
+  const titleId = useId()
+
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-      <div className={cn(
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className={cn(
         'w-full max-w-md rounded-lg border border-[hsl(var(--border-subtle))]',
         'bg-[hsl(var(--bg-elevated))] shadow-lg',
         'flex flex-col max-h-[80vh] overflow-hidden',
       )}>
         {/* Header */}
         <div className="px-6 py-4 border-b border-[hsl(var(--border-subtle))] flex items-center justify-between flex-shrink-0">
-          <h2 className="text-base font-semibold text-[hsl(var(--text))]">
+          <h2 id={titleId} className="text-base font-semibold text-[hsl(var(--text))]">
             Gerenciar fontes
           </h2>
           <button
@@ -119,12 +123,12 @@ export function CatalogSourcesPanel({ onClose, onRefresh }: Props) {
                       {source.status === 'available' ? (
                         <>
                           <Check size={12} className="text-[hsl(var(--success))]" />
-                          <span className="text-[10px] text-[hsl(var(--success))] font-medium">Disponível</span>
+                          <span className="text-[11px] text-[hsl(var(--success))] font-medium">Disponível</span>
                         </>
                       ) : (
                         <>
                           <AlertCircle size={12} className="text-[hsl(var(--warning))]" />
-                          <span className="text-[10px] text-[hsl(var(--warning))] font-medium">Indisponível</span>
+                          <span className="text-[11px] text-[hsl(var(--warning))] font-medium">Indisponível</span>
                         </>
                       )}
                     </div>
@@ -183,14 +187,14 @@ export function CatalogSourcesPanel({ onClose, onRefresh }: Props) {
                     'focus:outline-none focus:border-[hsl(var(--accent))]',
                   )}
                 />
-                <p className="text-[10px] text-[hsl(var(--text-muted))] mt-1">
+                <p className="text-[11px] text-[hsl(var(--text-muted))] mt-1">
                   Use GitHub, GitLab ou similar com estrutura: <code className="bg-[hsl(var(--bg-subtle))] px-1 rounded">modules/&lt;id&gt;/manifest.yaml</code>
                 </p>
               </div>
               {addError && (
                 <div className="flex items-start gap-2 p-2 rounded bg-[hsl(var(--danger)/0.1)]">
                   <AlertCircle size={12} className="text-[hsl(var(--danger))] flex-shrink-0 mt-0.5" />
-                  <p className="text-[10px] text-[hsl(var(--danger))]">{addError}</p>
+                  <p className="text-[11px] text-[hsl(var(--danger))]">{addError}</p>
                 </div>
               )}
               <button
@@ -198,7 +202,7 @@ export function CatalogSourcesPanel({ onClose, onRefresh }: Props) {
                 disabled={adding || !newSourceName.trim() || !newSourceUrl.trim()}
                 className={cn(
                   'w-full px-3 py-2 rounded text-xs font-medium',
-                  'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))]',
+                  'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))]',
                   'hover:bg-[hsl(var(--accent)/0.2)] transition-colors',
                   'disabled:opacity-50 disabled:cursor-not-allowed',
                 )}

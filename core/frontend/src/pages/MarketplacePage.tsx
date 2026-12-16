@@ -199,7 +199,7 @@ export function MarketplacePage() {
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
             <h1 className="text-lg font-semibold text-[hsl(var(--text))] tracking-tight flex items-center gap-2">
-              <Store size={17} className="text-[hsl(var(--accent))]" />
+              <Store size={17} className="text-[hsl(var(--accent-text))]" />
               Marketplace
             </h1>
             <p className="text-sm text-[hsl(var(--text-muted))] mt-0.5">
@@ -266,9 +266,9 @@ export function MarketplacePage() {
               {label}
               {count > 0 && (
                 <span className={cn(
-                  'flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-medium',
+                  'flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[11px] font-medium',
                   tab === id
-                    ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))]'
+                    ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))]'
                     : 'bg-[hsl(var(--bg-subtle))] text-[hsl(var(--text-muted))]',
                 )}>
                   {count}

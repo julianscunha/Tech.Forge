@@ -97,7 +97,7 @@ export function ModulesPage() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-lg font-semibold text-[hsl(var(--text))] tracking-tight flex items-center gap-2">
-              <Boxes size={17} className="text-[hsl(var(--accent))]" />
+              <Boxes size={17} className="text-[hsl(var(--accent-text))]" />
               Módulos
             </h1>
             <p className="text-sm text-[hsl(var(--text-muted))] mt-0.5">
@@ -112,7 +112,7 @@ export function ModulesPage() {
               className={cn(
                 'flex items-center gap-2 px-3 py-1.5 rounded text-xs font-medium transition-colors',
                 developerMode
-                  ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))]'
+                  ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))]'
                   : 'bg-[hsl(var(--bg-elevated))] border border-[hsl(var(--border))] text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text))]'
               )}
             >
@@ -187,7 +187,7 @@ export function ModulesPage() {
               className={cn(
                 'px-2.5 py-1 rounded text-xs font-medium transition-colors',
                 statusFilter === f.value
-                  ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))]'
+                  ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))]'
                   : 'text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text))] hover:bg-[hsl(var(--bg-subtle))]'
               )}
             >
@@ -203,7 +203,7 @@ export function ModulesPage() {
             className={cn(
               'ml-auto flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium',
               showJournal
-                ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))]'
+                ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))]'
                 : 'text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text))] hover:bg-[hsl(var(--bg-subtle))]'
             )}
           >
@@ -293,7 +293,7 @@ function EmptyState({
         </div>
         <p className="text-sm font-medium text-[hsl(var(--text))] mb-1">Nenhum módulo encontrado</p>
         <p className="text-xs text-[hsl(var(--text-muted))] max-w-xs">
-          Coloque módulos em <code className="font-mono text-[hsl(var(--accent))]">modules/installed/</code> e reinicie o backend.
+          Coloque módulos em <code className="font-mono text-[hsl(var(--accent-text))]">modules/installed/</code> e reinicie o backend.
         </p>
       </div>
     )

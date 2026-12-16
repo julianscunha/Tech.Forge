@@ -62,7 +62,7 @@ export function DashboardPage() {
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-lg font-semibold text-[hsl(var(--text))] tracking-tight flex items-center gap-2">
-            <LayoutDashboard size={17} className="text-[hsl(var(--accent))]" />
+            <LayoutDashboard size={17} className="text-[hsl(var(--accent-text))]" />
             Dashboard
           </h1>
           <p className="text-sm text-[hsl(var(--text-muted))] mt-0.5">

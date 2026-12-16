@@ -193,7 +193,7 @@ export function DeveloperCenterPage() {
         {/* Header */}
         <div className="px-4 py-3 border-b border-[hsl(var(--border-subtle))]">
           <div className="flex items-center gap-2 mb-2">
-            <BookOpen size={14} className="text-[hsl(var(--accent))]" />
+            <BookOpen size={14} className="text-[hsl(var(--accent-text))]" />
             <span className="text-xs font-semibold text-[hsl(var(--text))]">Developer Center</span>
           </div>
           <DocSearch onSelect={handleSearch} />
@@ -211,7 +211,7 @@ export function DeveloperCenterPage() {
                 className={cn(
                   'w-full flex items-center gap-2 px-2 py-1.5 rounded text-xs text-left transition-colors',
                   isActive
-                    ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))] font-medium'
+                    ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))] font-medium'
                     : 'text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text))] hover:bg-[hsl(var(--bg-subtle))]',
                 )}
               >
@@ -249,7 +249,7 @@ export function DeveloperCenterPage() {
             Reindexar
           </button>
           {exportMsg && (
-            <p className="text-[10px] text-[hsl(var(--success))] px-2">{exportMsg}</p>
+            <p className="text-[11px] text-[hsl(var(--success))] px-2">{exportMsg}</p>
           )}
         </div>
       </aside>
@@ -262,7 +262,7 @@ export function DeveloperCenterPage() {
           <div className="w-64 flex-shrink-0 border-r border-[hsl(var(--border-subtle))] overflow-y-auto bg-[hsl(var(--bg))]">
             <div className="px-4 py-3 border-b border-[hsl(var(--border-subtle))]">
               <h2 className="text-xs font-semibold text-[hsl(var(--text))] flex items-center gap-2">
-                {activeConfig && <activeConfig.icon size={13} className="text-[hsl(var(--accent))]" />}
+                {activeConfig && <activeConfig.icon size={13} className="text-[hsl(var(--accent-text))]" />}
                 {activeConfig?.label}
               </h2>
             </div>
@@ -271,7 +271,7 @@ export function DeveloperCenterPage() {
                 <button
                   onClick={() => setModuleFilter(null)}
                   className={cn(
-                    'text-[10px] px-2 py-1 rounded-full transition-colors',
+                    'text-[11px] px-2 py-1 rounded-full transition-colors',
                     moduleFilter === null
                       ? 'bg-[hsl(var(--accent))] text-white font-medium'
                       : 'bg-[hsl(var(--bg-subtle))] text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text))]',
@@ -284,7 +284,7 @@ export function DeveloperCenterPage() {
                     key={m.id}
                     onClick={() => setModuleFilter(m.id)}
                     className={cn(
-                      'text-[10px] px-2 py-1 rounded-full transition-colors',
+                      'text-[11px] px-2 py-1 rounded-full transition-colors',
                       moduleFilter === m.id
                         ? 'bg-[hsl(var(--accent))] text-white font-medium'
                         : 'bg-[hsl(var(--bg-subtle))] text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text))]',
@@ -321,7 +321,7 @@ export function DeveloperCenterPage() {
                     {art.tags.length > 0 && (
                       <div className="flex gap-1 mt-1.5 flex-wrap">
                         {art.tags.slice(0, 3).map(tag => (
-                          <span key={tag} className="text-[9px] px-1.5 py-0.5 rounded-full
+                          <span key={tag} className="text-[11px] px-1.5 py-0.5 rounded-full
                             bg-[hsl(var(--bg-subtle))] text-[hsl(var(--text-subtle))]">
                             {tag}
                           </span>
@@ -335,7 +335,7 @@ export function DeveloperCenterPage() {
               {/* Service contracts section */}
               {contracts.length > 0 && (
                 <div className="mt-2">
-                  <p className="px-4 py-1.5 text-[10px] uppercase tracking-widest font-medium
+                  <p className="px-4 py-1.5 text-[11px] uppercase tracking-widest font-medium
                     text-[hsl(var(--text-subtle))] border-t border-b border-[hsl(var(--border-subtle))]
                     bg-[hsl(var(--bg-subtle))]">
                     Contratos de Serviço
@@ -356,7 +356,7 @@ export function DeveloperCenterPage() {
                       className="w-full text-left px-4 py-2.5 hover:bg-[hsl(var(--bg-subtle))] transition-colors
                         border-b border-[hsl(var(--border-subtle))] last:border-0"
                     >
-                      <p className="text-xs font-medium text-[hsl(var(--accent))] font-mono truncate">
+                      <p className="text-xs font-medium text-[hsl(var(--accent-text))] font-mono truncate">
                         {c.service_id}
                       </p>
                       <p className="text-[11px] text-[hsl(var(--text-muted))] truncate">{c.description}</p>
@@ -409,7 +409,7 @@ export function DeveloperCenterPage() {
                         {selectedArticle.title}
                       </h1>
                       <p className="text-xs text-[hsl(var(--text-muted))] mb-6">
-                        Módulo: <code className="font-mono text-[hsl(var(--accent))]">{selectedArticle.module_id}</code>
+                        Módulo: <code className="font-mono text-[hsl(var(--accent-text))]">{selectedArticle.module_id}</code>
                       </p>
                       <ServiceContractPanel contract={contract} status={serviceStatus[contract.service_id]} />
                     </>

@@ -40,7 +40,7 @@ export function PackageCard({ pkg, tab, loading, onInstall, onRemove, onUpdate, 
           'w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5',
           'bg-[hsl(var(--accent-muted))]',
         )}>
-          <span className="text-[11px] font-bold text-[hsl(var(--accent))]">
+          <span className="text-[11px] font-bold text-[hsl(var(--accent-text))]">
             {pkg.category.slice(0, 2).toUpperCase()}
           </span>
         </div>
@@ -50,17 +50,17 @@ export function PackageCard({ pkg, tab, loading, onInstall, onRemove, onUpdate, 
           <div className="flex items-center gap-2 flex-wrap mb-0.5">
             <span className="text-sm font-medium text-[hsl(var(--text))] truncate">{pkg.name}</span>
             {tab === 'updates' && (
-              <span className="text-[10px] font-mono text-[hsl(var(--warning))]">
+              <span className="text-[11px] font-mono text-[hsl(var(--warning))]">
                 v{pkg.installed_version} → v{pkg.version}
               </span>
             )}
             {tab === 'installed' && (
-              <span className="text-[10px] font-mono text-[hsl(var(--text-subtle))]">
+              <span className="text-[11px] font-mono text-[hsl(var(--text-subtle))]">
                 v{pkg.version}
               </span>
             )}
             {tab === 'available' && (
-              <span className="text-[10px] font-mono text-[hsl(var(--text-subtle))]">
+              <span className="text-[11px] font-mono text-[hsl(var(--text-subtle))]">
                 v{pkg.version}
               </span>
             )}
@@ -81,7 +81,7 @@ export function PackageCard({ pkg, tab, loading, onInstall, onRemove, onUpdate, 
             <CompatibilityBadge level={pkg.compatibility} />
             <TrustBadge level={pkg.trust_level} />
             {tab === 'installed' && (
-              <span className="inline-flex items-center gap-1 text-[10px] text-[hsl(var(--success))]">
+              <span className="inline-flex items-center gap-1 text-[11px] text-[hsl(var(--success))]">
                 <CheckCircle2 size={10} /> Instalado
               </span>
             )}
@@ -104,7 +104,7 @@ export function PackageCard({ pkg, tab, loading, onInstall, onRemove, onUpdate, 
           />
         )}
         {tab === 'available' && pkg.is_installed && (
-          <span className="text-[10px] text-[hsl(var(--text-subtle))]">Já instalado</span>
+          <span className="text-[11px] text-[hsl(var(--text-subtle))]">Já instalado</span>
         )}
         {/* Ativar/Desativar (reversível) antes de Remover (destrutivo) —
             ação de risco por último reduz clique acidental ao escanear a
@@ -158,7 +158,7 @@ export function PackageCard({ pkg, tab, loading, onInstall, onRemove, onUpdate, 
 type Variant = 'primary' | 'danger' | 'accent' | 'muted'
 
 const variantCls: Record<Variant, string> = {
-  primary: 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))] hover:bg-[hsl(var(--accent)/0.2)]',
+  primary: 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))] hover:bg-[hsl(var(--accent)/0.2)]',
   danger:  'bg-[hsl(var(--danger)/0.1)] text-[hsl(var(--danger))] hover:bg-[hsl(var(--danger)/0.2)]',
   accent:  'bg-[hsl(var(--warning)/0.1)] text-[hsl(var(--warning))] hover:bg-[hsl(var(--warning)/0.2)]',
   muted:   'bg-[hsl(var(--bg-subtle))] text-[hsl(var(--text-muted))] hover:bg-[hsl(var(--bg-subtle))]/70',

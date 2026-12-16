@@ -34,7 +34,7 @@ export function StatCard({ label, value, icon: Icon, description, className }: S
 
         {Icon && (
           <div className="w-8 h-8 rounded-md bg-[hsl(var(--accent-muted))] flex items-center justify-center flex-shrink-0">
-            <Icon size={15} className="text-[hsl(var(--accent))]" />
+            <Icon size={15} className="text-[hsl(var(--accent-text))]" />
           </div>
         )}
       </div>

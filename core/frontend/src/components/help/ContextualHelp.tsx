@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react'
 import { X, BookOpen } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useDialog } from '@/hooks/useDialog'
 import { MarkdownRenderer } from '@/components/developer-center/MarkdownRenderer'
 
 interface ContextDoc {
@@ -33,6 +34,7 @@ export function useContextHelp(contextId: string | undefined) {
 export function HelpDrawer({ contextId }: { contextId?: string }) {
   const { doc, open, setOpen } = useContextHelp(contextId)
   const [content, setContent] = useState<string>('')
+  const dialogRef = useDialog<HTMLDivElement>(() => setOpen(false), open)
 
   useEffect(() => {
     if (!open || !doc) return
@@ -61,8 +63,10 @@ export function HelpDrawer({ contextId }: { contextId?: string }) {
 
       {open && (
         <div
+          ref={dialogRef}
           className="fixed inset-0 z-50 flex justify-end"
           role="dialog"
+          aria-modal="true"
           aria-label={`Ajuda: ${doc.title}`}
         >
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />

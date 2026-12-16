@@ -21,7 +21,7 @@ function ServiceStatusBadge({ status }: { status: ServiceStatus }) {
   const { icon: Icon, className } = STATUS_STYLE[status]
   return (
     <span className={cn(
-      'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium',
+      'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium',
       className,
     )}>
       <Icon size={10} />
@@ -36,7 +36,7 @@ export function ServiceContractPanel({ contract, status }: Props) {
       {/* Header */}
       <div className="rounded-lg border border-[hsl(var(--border-subtle))] bg-[hsl(var(--bg-elevated))] p-4">
         <div className="flex items-center gap-2 mb-2">
-          <Code2 size={15} className="text-[hsl(var(--accent))]" />
+          <Code2 size={15} className="text-[hsl(var(--accent-text))]" />
           <span className="text-sm font-semibold text-[hsl(var(--text))]">
             {contract.service_id}
           </span>
@@ -49,12 +49,12 @@ export function ServiceContractPanel({ contract, status }: Props) {
 
         {contract.capabilities.length > 0 && (
           <div className="flex items-center gap-2 flex-wrap mb-2">
-            <span className="text-[10px] text-[hsl(var(--text-subtle))] uppercase tracking-wide font-medium">
+            <span className="text-[11px] text-[hsl(var(--text-subtle))] uppercase tracking-wide font-medium">
               Capabilities:
             </span>
             {contract.capabilities.map(cap => (
-              <span key={cap} className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono
-                bg-[hsl(var(--accent)/0.1)] text-[hsl(var(--accent))]">
+              <span key={cap} className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono
+                bg-[hsl(var(--accent)/0.1)] text-[hsl(var(--accent-text))]">
                 {cap}
               </span>
             ))}
@@ -63,11 +63,11 @@ export function ServiceContractPanel({ contract, status }: Props) {
 
         {contract.dependencies.length > 0 && (
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[10px] text-[hsl(var(--text-subtle))] uppercase tracking-wide font-medium">
+            <span className="text-[11px] text-[hsl(var(--text-subtle))] uppercase tracking-wide font-medium">
               Dependências:
             </span>
             {contract.dependencies.map(d => (
-              <span key={d} className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono
+              <span key={d} className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono
                 bg-[hsl(var(--bg-subtle))] text-[hsl(var(--text-muted))]">
                 {d}
               </span>
@@ -79,7 +79,7 @@ export function ServiceContractPanel({ contract, status }: Props) {
       {/* Exports */}
       {contract.exports.length > 0 && (
         <div>
-          <p className="text-[10px] font-medium uppercase tracking-widest text-[hsl(var(--text-subtle))] mb-2 px-1">
+          <p className="text-[11px] font-medium uppercase tracking-widest text-[hsl(var(--text-subtle))] mb-2 px-1">
             Exports ({contract.exports.length})
           </p>
           <div className="space-y-2">
@@ -108,14 +108,14 @@ function ExportCard({ exp }: { exp: ServiceContract['exports'][0] }) {
         {open
           ? <ChevronDown size={12} className="text-[hsl(var(--text-subtle))] flex-shrink-0" />
           : <ChevronRight size={12} className="text-[hsl(var(--text-subtle))] flex-shrink-0" />}
-        <code className="text-xs font-mono text-[hsl(var(--accent))] font-medium">
+        <code className="text-xs font-mono text-[hsl(var(--accent-text))] font-medium">
           {exp.name}
         </code>
         <span className="text-xs text-[hsl(var(--text-muted))] truncate flex-1">
           — {exp.description}
         </span>
         {exp.returns && (
-          <span className="flex items-center gap-1 text-[10px] font-mono text-[hsl(var(--text-subtle))] flex-shrink-0">
+          <span className="flex items-center gap-1 text-[11px] font-mono text-[hsl(var(--text-subtle))] flex-shrink-0">
             <ArrowRight size={10} />
             {exp.returns.split(' ')[0]}
           </span>
@@ -127,7 +127,7 @@ function ExportCard({ exp }: { exp: ServiceContract['exports'][0] }) {
           {/* Parameters */}
           {exp.parameters.length > 0 && (
             <div>
-              <p className="text-[10px] uppercase tracking-wide font-medium text-[hsl(var(--text-subtle))] mb-1.5">
+              <p className="text-[11px] uppercase tracking-wide font-medium text-[hsl(var(--text-subtle))] mb-1.5">
                 Parâmetros
               </p>
               <div className="rounded overflow-hidden border border-[hsl(var(--border-subtle))]">
@@ -136,8 +136,8 @@ function ExportCard({ exp }: { exp: ServiceContract['exports'][0] }) {
                     'flex items-start gap-3 px-3 py-2 text-xs',
                     i < exp.parameters.length - 1 && 'border-b border-[hsl(var(--border-subtle))]',
                   )}>
-                    <code className="font-mono text-[hsl(var(--accent))] flex-shrink-0">{p.name}</code>
-                    <span className="font-mono text-[hsl(var(--text-subtle))] text-[10px] flex-shrink-0">
+                    <code className="font-mono text-[hsl(var(--accent-text))] flex-shrink-0">{p.name}</code>
+                    <span className="font-mono text-[hsl(var(--text-subtle))] text-[11px] flex-shrink-0">
                       {p.type}{!p.required && '?'}
                     </span>
                     <span className="text-[hsl(var(--text-muted))] flex-1">{p.description}</span>
@@ -150,7 +150,7 @@ function ExportCard({ exp }: { exp: ServiceContract['exports'][0] }) {
           {/* Returns */}
           {exp.returns && (
             <div>
-              <p className="text-[10px] uppercase tracking-wide font-medium text-[hsl(var(--text-subtle))] mb-1">
+              <p className="text-[11px] uppercase tracking-wide font-medium text-[hsl(var(--text-subtle))] mb-1">
                 Retorno
               </p>
               <p className="text-xs text-[hsl(var(--text-muted))]">{exp.returns}</p>
@@ -160,7 +160,7 @@ function ExportCard({ exp }: { exp: ServiceContract['exports'][0] }) {
           {/* Examples */}
           {exp.examples.length > 0 && (
             <div>
-              <p className="text-[10px] uppercase tracking-wide font-medium text-[hsl(var(--text-subtle))] mb-1.5">
+              <p className="text-[11px] uppercase tracking-wide font-medium text-[hsl(var(--text-subtle))] mb-1.5">
                 Exemplos
               </p>
               <pre className="bg-[hsl(var(--bg))] border border-[hsl(var(--border-subtle))] rounded p-3 text-[11px] font-mono text-[hsl(var(--text-muted))] overflow-x-auto">

@@ -9,7 +9,7 @@ const CONFIG: Record<string, { label: string; classes: string; Icon: typeof Serv
   },
   application: {
     label: 'Aplicação',
-    classes: 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))]',
+    classes: 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent-text))]',
     Icon: AppWindow,
   },
 }
@@ -28,7 +28,7 @@ export function ModuleTypeBadge({ moduleType, className }: Props) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium',
+        'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium',
         cfg.classes,
         className
       )}
