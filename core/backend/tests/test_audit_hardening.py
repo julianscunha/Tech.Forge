@@ -167,3 +167,15 @@ def test_failed_remove_keeps_module_and_skips_uninstall_hook(tmp_path, monkeypat
     assert asyncio.run(pm.remove("mod_r")).status == RemoveStatus.FAILED
     assert (pm._installed / "mod_r" / "manifest.yaml").is_file()
     assert not marker.exists()
+
+
+def test_suite_never_runs_against_real_user_data():
+    """Mesmo com TECHFORGE_DATA_DIR herdado do Core, a suíte usa um diretório temporário."""
+    import os
+    import tempfile
+
+    from app.core.settings import settings
+
+    if os.environ.get("TECHFORGE_TEST_DATA_DIR"):
+        pytest.skip("diretório de teste escolhido explicitamente")
+    assert Path(settings.MODULES_INSTALLED_PATH).resolve().is_relative_to(Path(tempfile.gettempdir()).resolve())

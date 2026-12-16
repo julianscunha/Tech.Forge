@@ -6,7 +6,31 @@ Este changelog cobre o Core apenas. Cada módulo mantém seu próprio `CHANGELOG
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-16
+
+### Added
+- Publisher oficial `techforge`: o Core traz a chave pública Ed25519 embutida e cadastra o publisher como confiável na primeira execução (um registro revogado pelo usuário continua revogado). Os módulos do catálogo oficial são publicados assinados e aparecem como "Confiável".
+- A assinatura passa a cobrir os arquivos do módulo: `techforge sign-module` grava um `content_hash` no manifest, e a instalação e o update recusam pacote assinado cujo conteúdo não confere ou que traga arquivos fora do hash (`.pyc`, `__pycache__/`, arquivos ocultos). Nova opção `--publisher` no `sign-module`.
+- O catálogo verifica a assinatura antes de instalar (`build-index` publica o manifest assinado no `index.json`) e o filtro "Nível de confiança" só oferece os níveis presentes.
+- Botão para fixar o menu lateral aberto; desafixado, ele expande no hover.
+- Menu lateral em barra de ícones com menus em cascata, serviços separados das aplicações; a página de um serviço mostra os contratos expostos.
+- Dashboard com faixa de saúde (considera falhas de módulos e dependências bloqueadas) e contadores inline.
+
+### Changed
+- Acessibilidade: contraste WCAG AA nos dois temas (novo token `--accent-text`), diálogos com foco preso e Esc, texto mínimo de 11px, suporte a `prefers-reduced-motion` e status estáticos sem animação.
+- Interface em português: Painel, Desenvolvedor, Loja de módulos e Diagnóstico no lugar dos nomes em inglês.
+- Documentação, README e textos da interface revisados para uma redação mais direta.
+- Rotas do frontend carregadas sob demanda: bundle inicial de 286KB para 94KB gzip.
+- Diagnóstico mostra só as 20 execuções mais recentes.
+- O repositório não traz mais módulos instalados; `hello_world` virou fixture de teste.
+
 ### Fixed
+- Módulo sem assinatura que declarava um publisher com chave cadastrada aparecia como "Verificado"; agora fica "Não verificado".
+- O catálogo mostrava "Não verificado" para módulos instalados em vez do nível real.
+- Segurança: id de módulo validado contra path traversal, bloqueio de escrita cross-origin e de DNS rebinding, update e remoção com troca atômica, e dependências sem vulnerabilidades conhecidas (frontend e backend).
+- O SDK não cria mais pastas no diretório atual ao ser importado.
+- O menu lateral não dá mais um pulo ao recolher.
+- A suíte de testes usa um diretório de dados temporário e não apaga mais o banco real do desenvolvedor.
 - **`sdk.database` vazava uma thread por chamada quando o caller usava `asyncio.run()` por chamada em vez de manter um loop vivo** (padrão comum em scripts/CLIs/testes de módulo): `DatabaseSDK._get_lock()` trocava de conexão ao detectar mudança de event loop mas nunca fechava a antiga; sem `close()`, a thread dedicada do aiosqlite (não-daemon) ficava presa para sempre, podendo travar o processo do módulo silenciosamente. Bloqueava qualquer desenvolvedor de módulo da comunidade que seguisse esse padrão de uso perfeitamente razoável do SDK. Corrigido: a troca de loop agora fecha a conexão obsoleta antes de descartá-la.
 - `ModuleHost` não desenhava mais o grid genérico de metadata (Categoria/Vendor/Autor/Status) nem o bloco de teste "GET /ping" por cima da UI de todo módulo. Tela mais limpa, sem placeholder de plataforma competindo com a interface do módulo.
 - Corrida intermitente em `test_phase2_notifications.py` (notificação de segurança agendada de forma fire-and-forget no startup podia materializar entre o `_clean()` do teste e a asserção).

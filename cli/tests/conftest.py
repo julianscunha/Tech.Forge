@@ -3,4 +3,5 @@ nos testes) grava em $TECHFORGE_DATA_DIR/modules/installed/<id>/data."""
 import os
 import tempfile
 
-os.environ.setdefault("TECHFORGE_DATA_DIR", tempfile.mkdtemp(prefix="techforge-cli-tests-"))
+# Sobrescreve sempre: herdada de um processo do Core, apontaria pros dados reais
+os.environ["TECHFORGE_DATA_DIR"] = tempfile.mkdtemp(prefix="techforge-cli-tests-")

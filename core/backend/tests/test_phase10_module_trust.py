@@ -811,7 +811,9 @@ class TestVerifyModuleIntegrity:
                     select(func.count(Notification.id)).where(
                         Notification.title == title, Notification.module_id == module_id)
                 )).scalar()
-                return result, before, after
+            from app.observability.notifications_bridge import drain_pending_notifications
+            await drain_pending_notifications()
+            return result, before, after
 
         result, before, after = asyncio.run(_run())
         assert result.status.value == "VALID"
@@ -854,7 +856,11 @@ class TestVerifyModuleIntegrity:
                     select(func.count(Notification.id)).where(
                         Notification.title == title, Notification.module_id == module_id)
                 )).scalar()
-                return r1, r2, before, after
+            # o evento de segurança grava notificação em task de fundo; asyncio.run a
+            # cancelaria no meio da escrita e o banco ficaria travado p/ o próximo teste
+            from app.observability.notifications_bridge import drain_pending_notifications
+            await drain_pending_notifications()
+            return r1, r2, before, after
 
         r1, r2, before, after = asyncio.run(_run())
         assert r1.status.value == "MODIFIED"

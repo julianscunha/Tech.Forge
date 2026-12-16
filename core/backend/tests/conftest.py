@@ -14,7 +14,12 @@ from pathlib import Path
 
 # Isola a suíte dos dados reais do desenvolvedor (DB, módulos, logs): settings resolve
 # USER_DATA_DIR no import, e sem isto fixtures como `delete(Publisher)` apagavam o banco real.
-if "TECHFORGE_DATA_DIR" not in os.environ:
+# Sempre isola, mesmo com TECHFORGE_DATA_DIR no ambiente: o Core exporta essa variável, e um
+# pytest disparado por ele (ex.: `techforge release-check`) a herdaria apontando pros dados reais.
+# Para usar um diretório específico, passe TECHFORGE_TEST_DATA_DIR.
+if os.environ.get("TECHFORGE_TEST_DATA_DIR"):
+    os.environ["TECHFORGE_DATA_DIR"] = os.environ["TECHFORGE_TEST_DATA_DIR"]
+else:
     _data_dir = Path(tempfile.mkdtemp(prefix="techforge-tests-"))
     # Testes de integração esperam o módulo de referência instalado (fixture em tests/fixtures/; o repo não traz módulos instalados)
     _ref = Path(__file__).resolve().parent / "fixtures" / "hello_world"
