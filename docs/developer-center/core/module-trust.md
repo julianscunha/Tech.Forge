@@ -71,8 +71,8 @@ Fluxo pra assinar um módulo:
 # 1. Gerar um par de chaves (uma vez, guardar a privada offline)
 techforge trust generate-keypair --output-dir ./keys --name my-publisher
 
-# 2. Assinar o manifest ANTES de empacotar
-techforge sign-module ./my_module --key ./keys/my-publisher_private.pem
+# 2. Assinar o manifest ANTES de empacotar (--publisher grava o id no manifest)
+techforge sign-module ./my_module --key ./keys/my-publisher_private.pem --publisher my-publisher
 
 # 3. Empacotar — a assinatura já está no manifest.yaml, vai dentro do .mod
 techforge package-module ./my_module
@@ -83,6 +83,23 @@ JSON canônico (`sort_keys=True`), excluindo o próprio campo
 `signature` (senão seria circular). Verificação decodifica a
 assinatura de base64 e checa contra a `public_key` do publisher
 declarado.
+
+Os arquivos entram na assinatura pelo campo `content_hash`, que o
+`sign-module` grava no manifest antes de assinar: um sha256 de todos os
+arquivos que o builder empacota, exceto o `manifest.yaml`. Na instalação
+e no update, um pacote assinado é recusado quando:
+
+- o manifest não tem `content_hash`;
+- o conteúdo extraído não bate com o `content_hash`;
+- o pacote traz arquivos que o builder nunca empacota (`.pyc`,
+  `__pycache__/`, arquivos ocultos), que ficariam fora do hash.
+
+Assinatura sem `content_hash` não vale (`INVALID`): ela cobriria só o
+manifest, e o mesmo manifest poderia ser servido com outro código.
+
+O `content_hash` cobre os bytes exatos. Em repositório git, marque as
+fontes do módulo como binárias (`-text` no `.gitattributes`) para a
+conversão de fim de linha não mudar o hash.
 
 Status possíveis (`SignatureStatus`):
 
@@ -100,8 +117,8 @@ Combina integridade + publisher + assinatura:
 | Nível | Quando |
 |---|---|
 | `TRUSTED` | Publisher `TRUSTED` e assinatura `VALID`. |
-| `VERIFIED` | Integridade válida, publisher conhecido e não revogado (assinatura `NOT_CONFIGURED`/`INVALID`/publisher `UNTRUSTED`). |
-| `UNVERIFIED` | Integridade válida, publisher desconhecido, padrão de um módulo de desenvolvimento local. |
+| `VERIFIED` | Integridade válida, publisher conhecido, não revogado e sem `public_key` cadastrada (ou com assinatura `VALID` e publisher `UNTRUSTED`). |
+| `UNVERIFIED` | Integridade válida e publisher desconhecido (padrão de um módulo de desenvolvimento local), ou publisher com `public_key` sem assinatura válida: declarar `publisher: techforge` sem assinar não basta. |
 | `MODIFIED` | Integridade indica arquivo alterado ou inesperado (tem prioridade sobre a assinatura; um arquivo adulterado é `MODIFIED` mesmo que a assinatura "antiga" ainda combine com o manifest não-adulterado). |
 | `INVALID` | Manifest de integridade corrompido, arquivo ausente, ou publisher revogado. |
 
@@ -110,11 +127,31 @@ assinar um módulo, registrar o publisher com `trust_status=TRUSTED` e a
 `public_key` correspondente, instalar, e `GET .../trust` retorna
 `TRUSTED` de verdade.
 
+### Publisher oficial
+
+O Core traz embutida a chave pública do publisher `techforge`
+(`app/module_trust/official.py`) e o cadastra como `OFFICIAL`/`TRUSTED`
+na primeira inicialização. Um registro já existente não é alterado: se o
+usuário revogar o publisher oficial, a revogação continua valendo. Os
+módulos do catálogo oficial são assinados com a chave privada
+correspondente, que fica fora dos repositórios.
+
+### Trust no catálogo, antes de instalar
+
+`techforge catalog build-index` publica no `index.json`, para módulos
+assinados, o `publisher` e o `manifest` completo. O catálogo verifica essa
+assinatura antes da instalação e mostra `TRUSTED`/`VERIFIED` apenas para
+pacotes do catálogo oficial cujo manifest assinado tenha o mesmo id e a
+mesma versão do pacote. Pacotes de catálogos de terceiros aparecem como
+`UNVERIFIED` até serem instalados, porque qualquer catálogo pode copiar um
+manifest assinado. O conteúdo do `.mod` é conferido contra o
+`content_hash` na instalação.
+
 ## Como criar um pacote verificável
 
 1. Declare `publisher: {id, name}` no `manifest.yaml`.
 2. Registre o publisher no Publisher Registry com a `public_key` (Ed25519 PEM).
-3. Assine o módulo (`techforge sign-module`) antes de empacotar.
+3. Assine o módulo (`techforge sign-module --publisher <id>`) antes de empacotar, depois de mexer em qualquer arquivo: o `content_hash` é calculado na hora da assinatura.
 4. Empacote e instale normalmente. `integrity.json` é gerado automaticamente.
 5. Consulte `GET /api/v1/modules/{id}/trust` pra ver o Trust Level resolvido.
 
@@ -200,7 +237,7 @@ GET  /api/v1/security/publishers      # alias de /publishers
 
 ```bash
 techforge trust generate-keypair --output-dir <dir> --name <prefix>
-techforge sign-module <module_path> --key <private_key.pem>
+techforge sign-module <module_path> --key <private_key.pem> [--publisher <id>]
 techforge validate-module <path>       # inclui Integrity/Signature/Trust
 techforge verify-module <id>
 techforge integrity check <id>
