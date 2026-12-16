@@ -52,6 +52,18 @@ class TestGenerateIntegrityManifest:
         assert "data/settings.json" not in manifest["files"]
         assert "manifest.yaml" in manifest["files"]
 
+    def test_excludes_root_env_file(self, tmp_path):
+        from app.module_trust.integrity import generate_integrity_manifest
+
+        pkg = _write_package(tmp_path, {
+            "manifest.yaml": "id: mod\n",
+            ".env": "API_KEY=x\n",
+            "backend/.env": "X=1\n",
+        })
+        manifest = generate_integrity_manifest(pkg)
+        assert ".env" not in manifest["files"]
+        assert "backend/.env" in manifest["files"]  # só o da raiz é config do módulo
+
     def test_excludes_pycache(self, tmp_path):
         from app.module_trust.integrity import generate_integrity_manifest
 

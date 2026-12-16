@@ -23,7 +23,8 @@ INTEGRITY_FILENAME = "integrity.json"
 # paths oficiais de runtime, não código do módulo.
 _EXCLUDED_DIR_PREFIXES = ("data/", "cache/", "exports/", "temp/", "__pycache__/")
 _EXCLUDED_SUFFIXES = (".pyc",)
-_EXCLUDED_NAMES = (INTEGRITY_FILENAME,)
+# .env na raiz é config que o próprio módulo grava em runtime (como data/), não código
+_EXCLUDED_NAMES = (INTEGRITY_FILENAME, ".env")
 
 
 def _is_excluded(relative_path: str) -> bool:
