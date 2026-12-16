@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+# Token do CI só lê o repositório (alerta actions/missing-workflow-permissions)
+permissions:
+  contents: read
+
 jobs:
   backend:
     runs-on: ubuntu-latest

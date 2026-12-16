@@ -18,7 +18,7 @@ setup(
         "click>=8.1",
         "pyyaml>=6.0",
         "rich>=13.0",
-        "jinja2>=3.1",
+        "jinja2>=3.1.6",
     ],
     entry_points={
         "console_scripts": [
