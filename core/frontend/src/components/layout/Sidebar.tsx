@@ -18,7 +18,7 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import {
   LayoutDashboard, Store, Settings, Puzzle, Boxes, BookOpen,
-  ChevronRight, LayoutGrid, Plug, type LucideIcon,
+  ChevronRight, LayoutGrid, Plug, PanelLeftClose, PanelLeftOpen, type LucideIcon,
 
   // Module icon palette — all kebab-case names mapped to components
   ShieldCheck, Database, Cloud, Server, HardDrive, Activity,
@@ -27,6 +27,7 @@ import {
   Terminal, Wrench, AlertCircle, Archive, Blocks,
 } from 'lucide-react'
 import { useNavStore } from '@/store/nav'
+import { useAppStore } from '@/store/app'
 import { cn } from '@/lib/utils'
 import { systemApi } from '@/lib/api'
 import type { NavModuleNode, UpdateCheck } from '@/types'
@@ -168,7 +169,10 @@ export function Sidebar() {
   const [update, setUpdate] = useState<UpdateCheck | null>(null)
   const [menu, setMenu] = useState<MenuId | null>(null)
   const [category, setCategory] = useState<string | null>(null)
-  const [expanded, setExpanded] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const pinned = useAppStore(st => st.sidebarPinned)
+  const togglePinned = useAppStore(st => st.toggleSidebarPinned)
+  const expanded = pinned || hovered
   const closeTimer = useRef<number | undefined>(undefined)
 
   // Fetch navigation tree on mount — `refresh` (zustand action) é estável entre renders
@@ -181,7 +185,7 @@ export function Sidebar() {
     systemApi.checkUpdate().then(setUpdate).catch(() => {})
   }, [])
 
-  const closeAll = () => { setMenu(null); setCategory(null); setExpanded(false) }
+  const closeAll = () => { setMenu(null); setCategory(null); setHovered(false) }
   // Atraso curto: cruzar o vão entre barra e menu não pode fechar tudo
   const scheduleClose = () => { closeTimer.current = window.setTimeout(closeAll, 300) }
   const cancelClose = () => window.clearTimeout(closeTimer.current)
@@ -246,17 +250,22 @@ export function Sidebar() {
 
   return (
     // Wrapper reserva só a largura da barra; o painel expande por cima do conteúdo
-    <div className="relative h-full flex-shrink-0 w-[var(--sidebar-collapsed-width)] z-40">
+    // Fixado: o wrapper ocupa a largura toda e empurra o conteúdo; senão o painel abre por cima
+    <div className={cn(
+      'relative h-full flex-shrink-0 z-40 transition-[width] duration-200 ease-out sidebar-transition',
+      pinned ? 'w-[var(--sidebar-width)]' : 'w-[var(--sidebar-collapsed-width)]',
+    )}>
     <aside
-      onPointerEnter={() => { cancelClose(); setExpanded(true) }}
+      onPointerEnter={() => { cancelClose(); setHovered(true) }}
       onPointerLeave={scheduleClose}
-      onFocus={() => { cancelClose(); setExpanded(true) }}
+      onFocus={() => { cancelClose(); setHovered(true) }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) closeAll() }}
       onKeyDown={(e) => { if (e.key === 'Escape') closeAll() }}
       className={cn(
         'absolute inset-y-0 left-0 flex flex-col transition-[width,box-shadow] duration-200 ease-out',
         'bg-[hsl(var(--bg-elevated))] border-r border-[hsl(var(--border-subtle))]',
-        expanded ? 'w-[var(--sidebar-width)] shadow-xl' : 'w-[var(--sidebar-collapsed-width)]',
+        expanded ? 'w-[var(--sidebar-width)]' : 'w-[var(--sidebar-collapsed-width)]',
+        hovered && !pinned && 'shadow-xl',
       )}
     >
       {/* Logo */}
@@ -268,6 +277,20 @@ export function Sidebar() {
           <ChevronRight size={12} className="text-white" strokeWidth={2.5} />
         </div>
         <span aria-hidden className={cn('font-semibold text-sm tracking-tight text-[hsl(var(--text))] whitespace-nowrap', fade(expanded))}>TechForge</span>
+        <button
+          type="button"
+          onClick={togglePinned}
+          aria-pressed={pinned}
+          aria-label={pinned ? 'Recolher menu' : 'Fixar menu aberto'}
+          title={pinned ? 'Recolher menu' : 'Fixar menu aberto'}
+          tabIndex={expanded ? 0 : -1}
+          className={cn(
+            'ml-auto p-1 rounded flex-shrink-0 text-[hsl(var(--text-subtle))] hover:text-[hsl(var(--text))] hover:bg-[hsl(var(--bg-subtle))] transition-colors',
+            fade(expanded),
+          )}
+        >
+          {pinned ? <PanelLeftClose size={14} /> : <PanelLeftOpen size={14} />}
+        </button>
       </div>
 
       <nav className="flex-1 flex flex-col gap-1 px-2 py-2">

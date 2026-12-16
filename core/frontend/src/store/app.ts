@@ -6,12 +6,17 @@ interface AppState {
   theme: Theme
   toggleTheme: () => void
   setTheme: (theme: Theme) => void
+  /** Menu lateral fixo aberto; desafixado ele só expande no hover */
+  sidebarPinned: boolean
+  toggleSidebarPinned: () => void
 }
 
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       theme: 'dark',
+      sidebarPinned: false,
+      toggleSidebarPinned: () => set({ sidebarPinned: !get().sidebarPinned }),
 
       toggleTheme: () => {
         const next = get().theme === 'dark' ? 'light' : 'dark'
