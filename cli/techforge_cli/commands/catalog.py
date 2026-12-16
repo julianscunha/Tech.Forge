@@ -270,6 +270,10 @@ def build_index_cmd(modules_dir, output):
                 "mod_url": f"{result.module_id}/{result.module_id}-{result.version}.mod",
                 "checksum": result.checksum,
             }
+            # Assinado: publica o manifest inteiro p/ o Core verificar a assinatura antes de instalar
+            if manifest_data.get("signature"):
+                entry["publisher"] = manifest_data.get("publisher")
+                entry["manifest"] = manifest_data
             index_entries.append(entry)
 
         except Exception as exc:
@@ -302,7 +306,7 @@ def build_index_cmd(modules_dir, output):
 
     index_data = {"modules": sorted(existing_entries.values(), key=lambda m: m["id"])}
     index_file.write_text(
-        json.dumps(index_data, indent=2, ensure_ascii=False),
+        json.dumps(index_data, indent=2, ensure_ascii=False, default=str),
         encoding="utf-8",
     )
 

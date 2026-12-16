@@ -138,7 +138,9 @@ def generate_keypair_cmd(output_dir, name):
 @click.option("--key", "private_key_path", required=True,
               type=click.Path(exists=True, dir_okay=False),
               help="Path to the Ed25519 private key PEM file.")
-def sign_module_cmd(module_path, private_key_path):
+@click.option("--publisher", "publisher_id", default=None,
+              help="Publisher id to set in manifest.yaml before signing (e.g. techforge).")
+def sign_module_cmd(module_path, private_key_path, publisher_id):
     """Sign a module's manifest.yaml with an Ed25519 private key.
 
     Run this BEFORE `techforge package-module` — the signature must be
@@ -152,6 +154,12 @@ def sign_module_cmd(module_path, private_key_path):
         raise click.exceptions.Exit(1)
 
     raw = yaml.safe_load(manifest_path.read_text(encoding="utf-8")) or {}
+    if publisher_id:
+        raw["publisher"] = publisher_id
+    # A assinatura cobre os arquivos via content_hash (mesmo filtro do builder → bate com o .mod extraído)
+    from app.module_trust.integrity import content_hash
+    from app.package_manager.builder import _should_exclude
+    raw["content_hash"] = content_hash(Path(module_path), include=lambda p: not _should_exclude(p))
     private_pem = Path(private_key_path).read_bytes()
 
     try:

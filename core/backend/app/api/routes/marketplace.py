@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.settings import settings
 from app.db.database import get_db
 from app.module_engine.registry import registry
+from app.module_trust.resolve import resolve_catalog_trust
 from app.module_trust.service import list_all_module_trust
 from app.module_trust.trust import TrustLevel
 from app.package_manager import (
@@ -27,6 +28,7 @@ from app.package_manager import (
     operation_log,
     package_manager,
 )
+from app.package_manager.catalog_source import CatalogSource
 from app.package_manager.models import PackageInfo
 
 logger = logging.getLogger("techforge.marketplace.api")
@@ -133,6 +135,8 @@ async def _with_resolved_trust(packages: list[PackageInfo], db: AsyncSession) ->
     for p in packages:
         if p.module_id in trust:
             p.trust_level = TrustLevel(trust[p.module_id])
+        elif p.source == CatalogSource.OFFICIAL_CATALOG:  # catálogo de terceiros não exibe trust antes de instalar
+            p.trust_level = await resolve_catalog_trust(p.module_id, p.version, p.signed_manifest, db)
     return [PackageInfoRead.from_info(p) for p in packages]
 
 

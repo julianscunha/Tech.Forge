@@ -41,6 +41,8 @@ class PackageInfo:
     checksum:   Optional[str] = None
     publisher:  Optional[str] = None
     trust_level: TrustLevel   = TrustLevel.UNVERIFIED
+    # Manifest assinado que o catálogo publica no index.json (verificação antes de instalar)
+    signed_manifest: Optional[dict] = None
 
     # ── Display ───────────────────────────────────────────────────────────────
     icon:  Optional[str] = None
@@ -101,6 +103,7 @@ class PackageInfo:
             checksum    = raw.get("checksum"),
             publisher   = raw.get("publisher"),
             trust_level = TrustLevel.UNVERIFIED,
+            signed_manifest = raw.get("manifest") if isinstance(raw.get("manifest"), dict) else None,
             icon        = raw.get("icon"),
             color       = raw.get("color"),
             order       = int(raw["order"]) if raw.get("order") is not None else None,

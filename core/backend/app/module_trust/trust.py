@@ -41,6 +41,8 @@ class TrustResolver:
         integridade VALID + publisher desconhecido       -> UNVERIFIED
         integridade VALID + publisher conhecido, não revogado,
             signature_status == VALID e publisher TRUSTED -> TRUSTED
+        integridade VALID + publisher com chave pública e
+            assinatura não VALID                         -> UNVERIFIED
         integridade VALID + publisher conhecido, não revogado,
             caso contrário                               -> VERIFIED
 
@@ -63,6 +65,11 @@ class TrustResolver:
 
         # A partir daqui, integrity_status == VALID
         if publisher is None:
+            return TrustLevel.UNVERIFIED
+
+        # Publisher com chave só é reconhecido com assinatura válida: sem isso,
+        # qualquer módulo poderia declarar `publisher: techforge` e virar VERIFIED
+        if getattr(publisher, "public_key", None) and signature_status != "VALID":
             return TrustLevel.UNVERIFIED
 
         if (signature_status == "VALID"

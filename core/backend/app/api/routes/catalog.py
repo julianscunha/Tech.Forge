@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.settings import settings
 from app.db.database import get_db
 from app.module_engine.registry import registry
+from app.module_trust.resolve import resolve_catalog_trust
 from app.module_trust.service import list_all_module_trust
 from app.module_trust.trust import TrustLevel
 from app.package_manager.catalog_aggregator import CatalogAggregator
@@ -175,6 +176,8 @@ async def list_catalog_modules(
     for p in packages:
         if p.is_installed and p.module_id in trust:
             p.trust_level = TrustLevel(trust[p.module_id])
+        elif not p.is_installed and p.source == CatalogSource.OFFICIAL_CATALOG:
+            p.trust_level = await resolve_catalog_trust(p.module_id, p.version, p.signed_manifest, db)
     trust_levels = sorted({p.trust_level.value for p in packages})
 
     # Get user's favorites

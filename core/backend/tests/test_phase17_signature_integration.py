@@ -67,7 +67,7 @@ def test_valid_ed25519_signature_reaches_trusted(tmp_path, monkeypatch):
         (mod_dir / "backend" / "main.py").write_text("x=1\n", encoding="utf-8")
         write_integrity_manifest(mod_dir)
 
-        manifest_raw = {"id": module_id, "publisher": {"id": publisher_id}}
+        manifest_raw = {"id": module_id, "publisher": {"id": publisher_id}, "content_hash": "h"}
         signature = Ed25519SignatureProvider().sign(canonical_manifest_bytes(manifest_raw), private_pem)
         manifest_raw["signature"] = base64.b64encode(signature).decode()
 
@@ -126,7 +126,8 @@ def test_tampered_manifest_invalidates_signature(tmp_path, monkeypatch):
             assert resp.status_code == 200
             body = resp.json()
             assert body["signature_status"] == "INVALID"
-            assert body["trust_level"] == "VERIFIED"  # nao TRUSTED, mas integridade dos arquivos continua ok
+            # publisher com chave e assinatura que nao confere: a declaracao de publisher nao vale
+            assert body["trust_level"] == "UNVERIFIED"
         finally:
             registry.deregister(module_id)
             _cleanup_publisher(publisher_id)

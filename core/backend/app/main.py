@@ -66,6 +66,11 @@ async def lifespan(app: FastAPI):
             removed_errors = await ErrorRegistryService.cleanup_old(db, settings.ERROR_REGISTRY_RETENTION_DAYS)
             if removed_errors:
                 logger.info("Error registry cleanup: %d old entries removed.", removed_errors)
+            from app.module_trust.official import ensure_official_publisher
+            try:
+                await ensure_official_publisher(db)
+            except Exception:  # sem o publisher oficial os módulos só aparecem como não verificados
+                logger.warning("Não foi possível cadastrar o publisher oficial.", exc_info=True)
 
     with time_step("module_loader_scan"):
         loader = ModuleLoader()

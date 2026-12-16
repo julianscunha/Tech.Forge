@@ -246,6 +246,8 @@ class PackageManager:
                 # Only extract module content — skip META-INF/. Fase 17
                 # §16/§18 — checa tamanho/contagem ANTES de extrair.
                 safe_extract(zf, extract_tmp, skip_prefix="META-INF/", module_id=module_id)
+            from app.module_trust.integrity import check_signed_content
+            check_signed_content(extract_tmp, raw)
 
             # Atomic move: tmp → installed/<module_id>
             shutil.move(str(extract_tmp), str(target_dir))
@@ -468,6 +470,8 @@ class PackageManager:
 
             with zipfile.ZipFile(mod_path) as zf:
                 safe_extract(zf, extract_tmp, skip_prefix="META-INF/", module_id=module_id)
+            from app.module_trust.integrity import check_signed_content
+            check_signed_content(extract_tmp, raw)
 
             if backup.exists():
                 shutil.rmtree(backup)

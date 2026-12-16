@@ -134,3 +134,37 @@ def verify_integrity(package_dir: Path) -> IntegrityResult:
 
     current_files = _scan_package_files(package_dir)
     return diff_manifests(expected_files, current_files)
+
+
+def content_hash(package_dir: Path, include=None) -> str:
+    """Hash único do conteúdo do módulo (tudo menos manifest.yaml e o que a integridade ignora).
+
+    Vai dentro do manifest assinado: a assinatura passa a cobrir os arquivos,
+    não só o manifest. `include` filtra arquivos (o sign-module usa o mesmo
+    critério do builder, p/ o hash da fonte bater com o do .mod extraído).
+    """
+    files = {rel: h for rel, h in _scan_package_files(package_dir).items()
+             if rel != "manifest.yaml" and (include is None or include(package_dir / rel))}
+    return hashlib.sha256(json.dumps(sorted(files.items())).encode("utf-8")).hexdigest()
+
+
+def check_signed_content(package_dir: Path, raw_manifest: dict) -> None:
+    """Recusa pacote cujo conteúdo não bate com o content_hash do manifest.
+
+    Sem isso, um catálogo poderia servir o manifest assinado de um módulo
+    oficial com outro código dentro do .mod.
+    """
+    if not raw_manifest.get("signature"):
+        return  # não assinado: fica UNVERIFIED, nada a conferir
+    expected = raw_manifest.get("content_hash")
+    if not isinstance(expected, str):
+        raise ValueError("manifest assinado sem content_hash")
+    # O que o hash ignora (.pyc, __pycache__/, .env, data/...) não pode vir no pacote:
+    # o builder nunca empacota isso, e um .pyc forjado rodaria no lugar do .py assinado
+    outside = sorted(rel for rel in (p.relative_to(package_dir).as_posix()
+                                     for p in package_dir.rglob("*") if p.is_file())
+                     if _is_excluded(rel))
+    if outside:
+        raise ValueError(f"pacote assinado contém arquivos fora do content_hash: {outside[:3]}")
+    if content_hash(package_dir) != expected:
+        raise ValueError("conteúdo do pacote não confere com o content_hash do manifest assinado")

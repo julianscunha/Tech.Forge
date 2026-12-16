@@ -297,3 +297,66 @@ def test_build_index_replaces_entry_for_updated_module(runner, tmp_path):
     # Old version's .mod file is untouched (history preserved on disk),
     # even though index.json now points at the new one.
     assert (output_dir / "my_mod" / "my_mod-1.0.1.mod").exists()
+
+
+def test_build_index_publishes_signed_manifest_that_still_verifies(runner, modules_dir, tmp_path):
+    """Módulo assinado: index.json leva publisher + manifest, e a assinatura verifica após o JSON."""
+    import base64
+
+    from app.module_trust.signature import (
+        Ed25519SignatureProvider,
+        SignatureStatus,
+        canonical_manifest_bytes,
+        generate_ed25519_keypair,
+    )
+    from techforge_cli.commands.module_trust import sign_module_cmd
+
+    private_pem, public_pem = generate_ed25519_keypair()
+    key = tmp_path / "k.pem"
+    key.write_bytes(private_pem)
+    signed = runner.invoke(sign_module_cmd, [str(modules_dir / "simple_module"), "--key", str(key),
+                                             "--publisher", "acme"])
+    assert signed.exit_code == 0, signed.output
+
+    out = tmp_path / "output"
+    result = runner.invoke(catalog_cmd, ["build-index", str(modules_dir), "--output", str(out)])
+    assert result.exit_code == 0, result.output
+
+    entries = {m["id"]: m for m in json.loads((out / "index.json").read_text(encoding="utf-8"))["modules"]}
+    entry = entries["simple_module"]
+    assert entry["publisher"] == "acme"
+    assert "manifest" not in entries["another_module"]  # sem assinatura, nada muda
+
+    manifest = entry["manifest"]
+    status = Ed25519SignatureProvider().verify(
+        canonical_manifest_bytes(manifest), base64.b64decode(manifest["signature"]), public_pem.decode())
+    assert status == SignatureStatus.VALID
+
+
+def test_signed_content_hash_matches_extracted_mod(runner, modules_dir, tmp_path):
+    """content_hash calculado na fonte pelo sign-module bate com o .mod extraído (o que a instalação confere)."""
+    import zipfile
+
+    import yaml
+
+    from app.module_trust.integrity import check_signed_content
+    from app.module_trust.signature import generate_ed25519_keypair
+    from techforge_cli.commands.module_trust import sign_module_cmd
+
+    src = modules_dir / "simple_module"
+    (src / "__pycache__").mkdir()
+    (src / "__pycache__" / "x.pyc").write_bytes(b"junk")  # excluído pelo builder, não pode entrar no hash
+    key = tmp_path / "k.pem"
+    key.write_bytes(generate_ed25519_keypair()[0])
+    assert runner.invoke(sign_module_cmd, [str(src), "--key", str(key)]).exit_code == 0
+
+    out = tmp_path / "output"
+    assert runner.invoke(catalog_cmd, ["build-index", str(modules_dir), "--output", str(out)]).exit_code == 0
+    extracted = tmp_path / "x"
+    with zipfile.ZipFile(next((out / "simple_module").glob("*.mod"))) as zf:
+        # a instalação pula META-INF/ (safe_extract skip_prefix)
+        zf.extractall(extracted, members=[n for n in zf.namelist() if not n.startswith("META-INF/")])
+    raw = yaml.safe_load((extracted / "manifest.yaml").read_text(encoding="utf-8"))
+    assert raw["content_hash"]
+    check_signed_content(extracted, raw)
+

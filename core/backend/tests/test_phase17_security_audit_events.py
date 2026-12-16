@@ -113,7 +113,7 @@ def test_signature_valid_and_invalid_events(tmp_path, monkeypatch):
         (mod_dir / "backend" / "main.py").write_text("x=1\n", encoding="utf-8")
         write_integrity_manifest(mod_dir)
 
-        signed_raw = {"id": module_id, "publisher": {"id": publisher_id}}
+        signed_raw = {"id": module_id, "publisher": {"id": publisher_id}, "content_hash": "h"}
         signature = Ed25519SignatureProvider().sign(canonical_manifest_bytes(signed_raw), private_pem)
         valid_raw = {**signed_raw, "signature": base64.b64encode(signature).decode()}
 
