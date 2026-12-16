@@ -91,6 +91,8 @@ def test_install_rejects_content_that_does_not_match_signed_hash(tmp_path):
     (mod / "backend").mkdir(parents=True)
     (mod / "backend" / "main.py").write_text("x = 1\n", encoding="utf-8")
     (mod / "manifest.yaml").write_text("id: m\n", encoding="utf-8")
+    (mod / "exports").mkdir()  # pasta de runtime que também pode ter código do módulo
+    (mod / "exports" / "pdf.py").write_text("ok = 1\n", encoding="utf-8")
     raw = {"id": "m", "content_hash": content_hash(mod), "signature": "s"}
     check_signed_content(mod, raw)  # conteúdo original passa
 
@@ -107,6 +109,10 @@ def test_install_rejects_content_that_does_not_match_signed_hash(tmp_path):
     with pytest.raises(ValueError):
         check_signed_content(mod, raw)
     (mod / "backend" / "evil.py").unlink()
+    (mod / "exports" / "pdf.py").write_text("import os\n", encoding="utf-8")
+    with pytest.raises(ValueError):  # código em exports/ também é coberto
+        check_signed_content(mod, raw)
+    (mod / "exports" / "pdf.py").write_text("ok = 1\n", encoding="utf-8")
     (mod / "backend" / "main.py").write_text("x = 2\n", encoding="utf-8")
     with pytest.raises(ValueError):
         check_signed_content(mod, raw)

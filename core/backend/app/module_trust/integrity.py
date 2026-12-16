@@ -136,20 +136,29 @@ def verify_integrity(package_dir: Path) -> IntegrityResult:
     return diff_manifests(expected_files, current_files)
 
 
-def content_hash(package_dir: Path, include=None) -> str:
-    """Hash único do conteúdo do módulo (tudo menos manifest.yaml e o que a integridade ignora).
+def _packaged_files(package_dir: Path):
+    """Arquivos que o builder empacota (mesmo filtro dele), menos o manifest.yaml."""
+    from app.package_manager.builder import _should_exclude
+    for path in sorted(package_dir.rglob("*")):
+        if path.is_file() and not _should_exclude(path):
+            rel = path.relative_to(package_dir).as_posix()
+            if rel not in ("manifest.yaml", INTEGRITY_FILENAME):
+                yield rel, path
+
+
+def content_hash(package_dir: Path) -> str:
+    """Hash único de tudo que o módulo empacota (exceto manifest.yaml).
 
     Vai dentro do manifest assinado: a assinatura passa a cobrir os arquivos,
-    não só o manifest. `include` filtra arquivos (o sign-module usa o mesmo
-    critério do builder, p/ o hash da fonte bater com o do .mod extraído).
+    não só o manifest. Usa o filtro do builder, não o da integridade: pastas
+    de runtime como exports/ podem conter código do módulo.
     """
-    files = {rel: h for rel, h in _scan_package_files(package_dir).items()
-             if rel != "manifest.yaml" and (include is None or include(package_dir / rel))}
-    return hashlib.sha256(json.dumps(sorted(files.items())).encode("utf-8")).hexdigest()
+    files = [(rel, _hash_file(path)) for rel, path in _packaged_files(package_dir)]
+    return hashlib.sha256(json.dumps(files).encode("utf-8")).hexdigest()
 
 
 def check_signed_content(package_dir: Path, raw_manifest: dict) -> None:
-    """Recusa pacote cujo conteúdo não bate com o content_hash do manifest.
+    """Recusa pacote assinado cujo conteúdo não bate com o content_hash do manifest.
 
     Sem isso, um catálogo poderia servir o manifest assinado de um módulo
     oficial com outro código dentro do .mod.
@@ -159,11 +168,11 @@ def check_signed_content(package_dir: Path, raw_manifest: dict) -> None:
     expected = raw_manifest.get("content_hash")
     if not isinstance(expected, str):
         raise ValueError("manifest assinado sem content_hash")
-    # O que o hash ignora (.pyc, __pycache__/, .env, data/...) não pode vir no pacote:
-    # o builder nunca empacota isso, e um .pyc forjado rodaria no lugar do .py assinado
-    outside = sorted(rel for rel in (p.relative_to(package_dir).as_posix()
-                                     for p in package_dir.rglob("*") if p.is_file())
-                     if _is_excluded(rel))
+    # O builder nunca empacota .pyc/__pycache__/dotfiles; vindo no .mod ficariam fora
+    # do hash, e um .pyc forjado rodaria no lugar do .py assinado
+    from app.package_manager.builder import _should_exclude
+    outside = sorted(p.relative_to(package_dir).as_posix()
+                     for p in package_dir.rglob("*") if p.is_file() and _should_exclude(p))
     if outside:
         raise ValueError(f"pacote assinado contém arquivos fora do content_hash: {outside[:3]}")
     if content_hash(package_dir) != expected:

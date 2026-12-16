@@ -156,10 +156,9 @@ def sign_module_cmd(module_path, private_key_path, publisher_id):
     raw = yaml.safe_load(manifest_path.read_text(encoding="utf-8")) or {}
     if publisher_id:
         raw["publisher"] = publisher_id
-    # A assinatura cobre os arquivos via content_hash (mesmo filtro do builder → bate com o .mod extraído)
+    # A assinatura cobre os arquivos via content_hash (filtro do builder → bate com o .mod extraído)
     from app.module_trust.integrity import content_hash
-    from app.package_manager.builder import _should_exclude
-    raw["content_hash"] = content_hash(Path(module_path), include=lambda p: not _should_exclude(p))
+    raw["content_hash"] = content_hash(Path(module_path))
     private_pem = Path(private_key_path).read_bytes()
 
     try:
