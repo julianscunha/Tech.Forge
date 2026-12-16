@@ -2,11 +2,6 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Regras obrigatórias deste repositório
-
-- **Busca de código**: sempre usar skill `ast*` em vez de grep/regex textual ad-hoc — escolher a melhor pro caso: `ast-grep-outline` pra mapa estrutural barato (arquivos/imports/exports/membros antes de ler fonte completa); `ast-grep` pra busca/regra estrutural via AST (achar padrão, símbolo, chamada específica).
-- **Skills de workflow**: sempre invocar a skill `using-agent-skills` antes de começar a codar (para escolher a skill de fase correta) e depois de codar (para revisão/fechamento). Obrigatório, não opcional.
-
 ## Comandos
 
 ```bash
