@@ -218,6 +218,9 @@ class TestCatalogModulesEndpoint:
         for item in data["items"]:
             assert item["trust_level"] == "VERIFIED"
 
+        # trust_levels lista os níveis do catálogo inteiro (antes do filtro), p/ a UI montar as opções
+        assert data["trust_levels"] == ["TRUSTED", "UNVERIFIED", "VERIFIED"]
+
     def test_get_catalog_modules_filter_by_source(self, client_with_db, mock_catalog_packages, test_db):
         """GET /catalog/modules?source=local filters by source."""
 

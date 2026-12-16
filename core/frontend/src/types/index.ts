@@ -249,6 +249,7 @@ export interface CatalogModuleListResponse {
   page: number
   page_size: number
   conflicts: Record<string, string[]>
+  trust_levels: TrustLevel[]
 }
 
 export interface CatalogCategory {

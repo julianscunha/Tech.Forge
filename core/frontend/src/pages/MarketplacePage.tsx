@@ -15,7 +15,7 @@ import { CatalogPagination } from '@/components/catalog/CatalogPagination'
 import { InstallJobDialog } from '@/components/catalog/InstallJobDialog'
 import { CatalogSourcesPanel } from '@/components/catalog/CatalogSourcesPanel'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
-import type { PackageInfo, OperationResponse, CatalogModule } from '@/types'
+import type { PackageInfo, OperationResponse, CatalogModule, TrustLevel } from '@/types'
 import { cn } from '@/lib/utils'
 
 type Tab = 'installed' | 'available' | 'updates' | 'catalog'
@@ -48,6 +48,7 @@ export function MarketplacePage() {
   const [selectedCatalog,   setSelectedCatalog]   = useState<CatalogModule | null>(null)
   const [installDialogModule, setInstallDialogModule] = useState<CatalogModule | null>(null)
   const [catalogConflicts,  setCatalogConflicts]  = useState<Record<string, string[]>>({})
+  const [catalogTrustLevels, setCatalogTrustLevels] = useState<TrustLevel[]>([])
   const [showSourcesPanel,  setShowSourcesPanel]  = useState(false)
   const [catalogLoadingPkg, setCatalogLoadingPkg] = useState<string | null>(null)
   const [pendingRemoval,    setPendingRemoval]    = useState<PackageInfo | null>(null)
@@ -86,6 +87,7 @@ export function MarketplacePage() {
       setCatalogModules(res.items)
       setCatalogTotal(res.total)
       setCatalogConflicts(res.conflicts)
+      setCatalogTrustLevels(res.trust_levels)
       setCatalogLoadState('success')
     } catch (e) {
       setCatalogError(e instanceof Error ? e.message : 'Erro ao carregar catálogo')
@@ -328,6 +330,7 @@ export function MarketplacePage() {
             <CatalogFilterBar
               onChange={handleCatalogFilterChange}
               onManageSources={() => setShowSourcesPanel(true)}
+              trustLevels={catalogTrustLevels}
             />
 
             {/* Main content area */}

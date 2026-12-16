@@ -19,6 +19,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.settings import settings
 from app.db.database import get_db
+from app.module_engine.registry import registry
+from app.module_trust.service import list_all_module_trust
+from app.module_trust.trust import TrustLevel
 from app.package_manager.catalog_aggregator import CatalogAggregator
 from app.package_manager.catalog_source import CatalogSource
 from app.package_manager.models import PackageInfo
@@ -99,6 +102,7 @@ class CatalogModuleListResponse(BaseModel):
     page: int
     page_size: int
     conflicts: dict[str, list[str]] = {}  # module_id -> list of source strings
+    trust_levels: list[str] = []  # níveis presentes no catálogo (antes dos filtros), p/ o filtro da UI
 
 
 class CatalogCategoryRead(BaseModel):
@@ -165,6 +169,13 @@ async def list_catalog_modules(
     packages, conflicts = await aggregator.list_all_available(
         db, settings.PLATFORM_VERSION, force_refresh=force_refresh
     )
+
+    # Instalados: trust real (integridade + publisher), igual a /marketplace; o resto fica UNVERIFIED
+    trust = {r.module_id: r.trust_level for r in await list_all_module_trust(registry, db)}
+    for p in packages:
+        if p.is_installed and p.module_id in trust:
+            p.trust_level = TrustLevel(trust[p.module_id])
+    trust_levels = sorted({p.trust_level.value for p in packages})
 
     # Get user's favorites
     favorites = await CatalogFavoriteService.list_ids(db)
@@ -238,6 +249,7 @@ async def list_catalog_modules(
         page=page,
         page_size=page_size,
         conflicts=conflicts_response,
+        trust_levels=trust_levels,
     )
 
 

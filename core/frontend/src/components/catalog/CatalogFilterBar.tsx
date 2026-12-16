@@ -7,6 +7,8 @@ import type { CatalogListParams } from '@/lib/api'
 interface Props {
   onChange: (params: Partial<CatalogListParams>) => void
   onManageSources?: () => void
+  /** Níveis presentes no catálogo; só eles viram opção de filtro. */
+  trustLevels?: TrustLevel[]
 }
 
 const SOURCES: { value: CatalogSourceType; label: string }[] = [
@@ -28,7 +30,7 @@ const SORT_OPTIONS: { value: 'name' | 'recent'; label: string }[] = [
   { value: 'recent', label: 'Recente' },
 ]
 
-export function CatalogFilterBar({ onChange, onManageSources }: Props) {
+export function CatalogFilterBar({ onChange, onManageSources, trustLevels = [] }: Props) {
   const [search, setSearch] = useState('')
   const [selectedSources, setSelectedSources] = useState<CatalogSourceType[]>([])
   const [selectedTrustLevels, setSelectedTrustLevels] = useState<TrustLevel[]>([])
@@ -153,11 +155,12 @@ export function CatalogFilterBar({ onChange, onManageSources }: Props) {
           </div>
         </div>
 
-        {/* Trust Level */}
+        {/* Trust Level: só faz sentido com 2+ níveis presentes */}
+        {trustLevels.length > 1 && (
         <div>
           <p className="text-xs font-medium text-[hsl(var(--text-muted))] mb-1.5">Nível de confiança</p>
           <div className="flex flex-wrap gap-1.5">
-            {TRUST_LEVELS.map(level => (
+            {TRUST_LEVELS.filter(l => trustLevels.includes(l.value)).map(level => (
               <button
                 key={level.value}
                 onClick={() => handleTrustToggle(level.value)}
@@ -173,6 +176,7 @@ export function CatalogFilterBar({ onChange, onManageSources }: Props) {
             ))}
           </div>
         </div>
+        )}
       </div>
 
       {/* Toggles */}
