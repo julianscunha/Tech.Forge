@@ -16,8 +16,9 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { Puzzle, ArrowLeft, AlertTriangle } from 'lucide-react'
-import { registryApi } from '@/lib/api'
-import type { ModuleEntry } from '@/types'
+import { registryApi, servicesApi } from '@/lib/api'
+import { ServiceContractPanel } from '@/components/developer-center/ServiceContractPanel'
+import type { ModuleEntry, ServiceDescriptor } from '@/types'
 
 const _loadedModules = new Map<string, { render: (container: HTMLElement) => void }>()
 
@@ -64,6 +65,7 @@ export function ModuleHost({ moduleId: moduleIdProp }: ModuleHostProps = {}) {
   const [error, setError] = useState<string | null>(null)
   const [ModuleApi, setModuleApi] = useState<{ render: (c: HTMLElement) => void } | null>(null)
   const [moduleLoadError, setModuleLoadError] = useState<string | null>(null)
+  const [services, setServices] = useState<ServiceDescriptor[] | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -83,6 +85,12 @@ export function ModuleHost({ moduleId: moduleIdProp }: ModuleHostProps = {}) {
       .then(async (e) => {
         if (cancelled) return
         setEntry(e)
+        // Módulo de serviço: o que ele expõe é a primeira coisa que o desenvolvedor precisa ver
+        if (e.module_type === 'service') {
+          servicesApi.list()
+            .then((all) => { if (!cancelled) setServices(all.filter((s) => s.module_id === moduleId)) })
+            .catch(() => { if (!cancelled) setServices([]) })
+        }
         try {
           const comp = await loadModuleComponent(moduleId, e.entry_frontend)
           if (!cancelled) setModuleApi(comp)
@@ -131,6 +139,22 @@ export function ModuleHost({ moduleId: moduleIdProp }: ModuleHostProps = {}) {
 
   return (
     <div className="flex-1 h-full overflow-y-auto">
+      {services && (
+        <section className="p-6 space-y-4 max-w-4xl" aria-label="Serviços expostos">
+          <p className="text-xs text-[hsl(var(--text-muted))]">
+            Base das rotas: <code className="font-mono text-[hsl(var(--text))]">/api/v1/modules/{entry.module_id}</code>
+          </p>
+          {services.length === 0 && (
+            <p className="text-sm text-[hsl(var(--text-subtle))]">Este módulo não registrou nenhum serviço no Service Registry.</p>
+          )}
+          {services.map((svc) => svc.contract
+            ? <ServiceContractPanel key={svc.service_id} contract={svc.contract} status={svc.status} />
+            : <p key={svc.service_id} className="text-sm text-[hsl(var(--text-subtle))]">
+                <code className="font-mono">{svc.service_id}</code> não declarou contrato.
+              </p>)}
+        </section>
+      )}
+
       {/* Module UI — dynamic import of entry_frontend (Fase 3 §11, micro-frontend) */}
       {ModuleApi ? (
         <ErrorBoundary>

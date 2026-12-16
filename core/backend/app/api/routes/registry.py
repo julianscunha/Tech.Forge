@@ -163,6 +163,7 @@ class NavModuleRead(_BaseModel):
     path:      str
     vendor:    str
     category:  str
+    module_type: str
 
 
 class NavVendorRead(_BaseModel):
@@ -211,6 +212,7 @@ async def get_navigation_tree() -> NavigationTreeRead:
                                 path=m.path,
                                 vendor=m.vendor,
                                 category=m.category,
+                                module_type=m.module_type,
                             )
                             for m in v.modules
                         ],

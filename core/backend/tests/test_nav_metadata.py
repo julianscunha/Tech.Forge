@@ -177,6 +177,16 @@ class TestNavigationBuilder:
         assert len(tree.categories) == 1
         assert tree.categories[0].category == "Backup"
 
+    def test_module_type_propagates_to_nav_node(self):
+        reg = ModuleRegistry()
+        svc = make_entry("svc")
+        svc.module_type = "service"
+        reg.register(svc)
+        reg.register(make_entry("app"))
+        tree = NavigationBuilder.build(reg)
+        types = {m.module_id: m.module_type for v in tree.categories[0].vendors for m in v.modules}
+        assert types == {"svc": "service", "app": "application"}
+
     def test_category_grouping(self):
         reg = ModuleRegistry()
         reg.register(make_entry("mod_a", category="Backup"))

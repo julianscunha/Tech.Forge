@@ -297,6 +297,7 @@ export interface NavModuleNode {
   path:      string
   vendor:    string
   category:  string
+  module_type: string
 }
 
 export interface NavVendorNode {

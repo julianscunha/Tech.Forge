@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Minimize2 } from 'lucide-react'
 import { Header } from './Header'
@@ -31,7 +31,6 @@ export function AppShell() {
   const location = useLocation()
   const contextId = contextFor(location.pathname)
   const { focusMode, setFocusMode } = useFocusModeStore()
-  const [expanded, setExpanded] = useState(false)
 
   // Focus Mode é escopado ao workspace de um módulo — sair da rota limpa o estado.
   useEffect(() => {
@@ -40,24 +39,8 @@ export function AppShell() {
 
   return (
     <div className="flex h-full w-full overflow-hidden bg-[hsl(var(--bg))]">
-      {/* Barra de ícones sempre visível; expande por cima do conteúdo no hover/foco e recolhe ao sair */}
-      {!focusMode && (
-        <div className="relative flex-shrink-0 w-[var(--sidebar-collapsed-width)]">
-          <div
-            onPointerEnter={() => setExpanded(true)}
-            onPointerLeave={() => setExpanded(false)}
-            onFocus={() => setExpanded(true)}
-            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setExpanded(false) }}
-            onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setExpanded(false) }}
-            className={cn(
-              'absolute inset-y-0 left-0 z-50 overflow-hidden transition-[width,box-shadow] duration-200 ease-out',
-              expanded ? 'w-[var(--sidebar-width)] shadow-xl' : 'w-[var(--sidebar-collapsed-width)]',
-            )}
-          >
-            <Sidebar collapsed={!expanded} />
-          </div>
-        </div>
-      )}
+      {/* Barra de ícones com menus em cascata (Aplicações / Serviços) — recolhida em Focus Mode */}
+      {!focusMode && <Sidebar />}
 
       {/* Main column */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">

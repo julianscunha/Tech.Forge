@@ -39,6 +39,7 @@ class NavModuleNode:
     path:      str          # frontend route: /modules/<module_id>
     vendor:    str
     category:  str
+    module_type: str = "application"   # 'service' vai pro menu único de Serviços
 
 
 @dataclass
@@ -117,6 +118,7 @@ class NavigationBuilder:
                 path=f"/modules/{entry.module_id}",
                 vendor=entry.vendor,
                 category=entry.category,
+                module_type=entry.module_type,
             ))
 
         # Sort modules within each vendor by (order asc, name asc)
