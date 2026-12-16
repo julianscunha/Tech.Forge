@@ -28,7 +28,7 @@ Usage:
     from app.package_manager.builder import PackageBuilder
     from pathlib import Path
 
-    result = PackageBuilder.build(module_path=Path("modules/installed/hello_world"))
+    result = PackageBuilder.build(module_path=Path("modules/installed/meu_modulo"))
     print(result.output_path)   # hello_world-1.0.0.mod
 """
 from __future__ import annotations

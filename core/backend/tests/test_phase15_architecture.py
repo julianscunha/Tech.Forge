@@ -24,7 +24,7 @@ import pytest
 pytestmark = pytest.mark.unit
 
 REPO_ROOT = Path(__file__).parent.parent.parent.parent
-MODULES_INSTALLED = REPO_ROOT / "modules" / "installed"
+MODULES_INSTALLED = REPO_ROOT / "core" / "backend" / "tests" / "fixtures"
 
 FORBIDDEN_CORE_IMPORT_PATTERNS = [
     "import app",

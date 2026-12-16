@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pytest
 
+from app.core.settings import settings
+
 ROOT = Path(__file__).parent.parent.parent.parent.parent
 sys.path.insert(0, str(ROOT / "core" / "backend"))
 
@@ -89,7 +91,7 @@ def test_activate_endpoint_unknown_module_404(client):
 
 def test_deactivate_then_activate_full_cycle(client):
     """Full lifecycle on a real installed module (hello_world)."""
-    mods = Path(ROOT / "modules" / "installed")
+    mods = Path(settings.MODULES_INSTALLED_PATH)
     target = "hello_world" if (mods / "hello_world").is_dir() else None
     if target is None:
         pytest.skip("hello_world not installed")
@@ -111,7 +113,7 @@ def test_deactivate_then_activate_full_cycle(client):
 
 
 def test_disable_generates_notification(client):
-    mods = Path(ROOT / "modules" / "installed")
+    mods = Path(settings.MODULES_INSTALLED_PATH)
     target = "hello_world" if (mods / "hello_world").is_dir() else None
     if target is None:
         pytest.skip("hello_world not installed")
@@ -138,7 +140,7 @@ def test_disabled_state_persisted_in_db(client):
     from app.db.database import AsyncSessionLocal
     from app.models.registry import Module
 
-    mods = Path(ROOT / "modules" / "installed")
+    mods = Path(settings.MODULES_INSTALLED_PATH)
     target = "hello_world" if (mods / "hello_world").is_dir() else None
     if target is None:
         pytest.skip("hello_world not installed")

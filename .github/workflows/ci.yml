@@ -49,7 +49,7 @@ jobs:
         working-directory: .
         run: |
           pip install -e cli
-          techforge validate-module modules/installed/hello_world
+          techforge validate-module core/backend/tests/fixtures/hello_world
 
       - name: CLI test suite
         working-directory: cli

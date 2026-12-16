@@ -45,7 +45,7 @@ def validate_module_cmd(module_path, platform_version, strict):
     \b
     Examples:
         techforge validate-module
-        techforge validate-module modules/installed/hello_world
+        techforge validate-module modules/installed/meu_modulo
         techforge validate-module . --platform-version 1.2.0
         techforge validate-module . --strict
     """

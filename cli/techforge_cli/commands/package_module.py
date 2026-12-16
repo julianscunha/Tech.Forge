@@ -41,7 +41,7 @@ def package_module_cmd(module_path, output, skip_validation, platform_version):
     \b
     Examples:
         techforge package-module
-        techforge package-module modules/installed/hello_world
+        techforge package-module modules/installed/meu_modulo
         techforge package-module . --output dist/
     """
     path = Path(module_path).resolve()

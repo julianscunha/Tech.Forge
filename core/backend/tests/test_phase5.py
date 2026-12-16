@@ -12,6 +12,8 @@ import sys
 from pathlib import Path
 
 import pytest
+
+from app.core.settings import settings
 import yaml
 
 ROOT = Path(__file__).parent.parent.parent.parent
@@ -557,7 +559,7 @@ class TestRealModuleDocs:
         from app.doc_engine.indexer import DocIndexer, DOCS_ROOT
         idx2     = DocIndex()
         indexer2 = DocIndexer(idx2, docs_root=DOCS_ROOT,
-                              installed_path=ROOT / "modules" / "installed")
+                              installed_path=settings.MODULES_INSTALLED_PATH)
         indexer2.rebuild()
         hw_docs = idx2.by_module("hello_world")
         assert len(hw_docs) > 0

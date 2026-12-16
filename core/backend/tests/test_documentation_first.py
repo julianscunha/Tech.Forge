@@ -16,6 +16,8 @@ import sys
 from pathlib import Path
 
 import pytest
+
+from app.core.settings import settings
 import yaml
 
 ROOT = Path(__file__).parent.parent.parent.parent
@@ -436,19 +438,19 @@ class TestTemplateGeneratorDocumentationFirst:
 class TestRealModulesCompliance:
 
     def test_hello_world_is_complete(self):
-        mod_path = ROOT / "modules" / "installed" / "hello_world"
+        mod_path = settings.MODULES_INSTALLED_PATH / "hello_world"
         report = DocCompletenessChecker.check(mod_path, "service")
         assert report.is_complete, report.missing
         assert report.score == 100.0
 
     def test_hello_world_has_all_three_example_tiers(self):
-        examples = ROOT / "modules" / "installed" / "hello_world" / "docs" / "examples"
+        examples = settings.MODULES_INSTALLED_PATH / "hello_world" / "docs" / "examples"
         assert (examples / "basic.md").exists()
         assert (examples / "advanced.md").exists()
         assert (examples / "integration.md").exists()
 
     def test_hello_world_contract_is_complete(self):
-        contract_path = (ROOT / "modules" / "installed" / "hello_world"
+        contract_path = (settings.MODULES_INSTALLED_PATH / "hello_world"
                          / "docs" / "contracts" / "api.yaml")
         contract = APIYamlParser.parse(contract_path, "hello_world")
         checks = validate_contract_completeness(contract)
@@ -459,7 +461,7 @@ class TestRealModulesCompliance:
         """The basic.md example output must match what the real endpoint returns."""
         import asyncio, importlib.util
 
-        backend_path = ROOT / "modules" / "installed" / "hello_world" / "backend" / "main.py"
+        backend_path = settings.MODULES_INSTALLED_PATH / "hello_world" / "backend" / "main.py"
         spec = importlib.util.spec_from_file_location("hello_world_main", backend_path)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)

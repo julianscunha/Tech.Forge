@@ -29,7 +29,7 @@ def client():
 
 
 def _hello_frontend() -> Path:
-    return Path(__file__).resolve().parents[3] / "modules" / "installed" / "hello_world"
+    return Path(__file__).resolve().parent / "fixtures" / "hello_world"
 
 
 def test_module_asset_serves_entry_file(client):

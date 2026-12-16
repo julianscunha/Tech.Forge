@@ -36,10 +36,10 @@ class StorageSDK:
         self._module_id = module_id
         # Default: modules/installed/<module_id>/data/
         if base_path is None:
-            from pathlib import Path as _P
-            base_path = _P("modules") / "installed" / module_id / "data"
+            from techforge_sdk._paths import module_data_dir
+            base_path = module_data_dir(module_id)
+        # Sem mkdir aqui: write() cria a pasta; o singleton `sdk` é instanciado no import.
         self._base = Path(base_path)
-        self._base.mkdir(parents=True, exist_ok=True)
         logger.debug("StorageSDK root: %s", self._base)
 
     # ── Public API ────────────────────────────────────────────────────────────

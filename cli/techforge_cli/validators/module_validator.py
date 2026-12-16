@@ -75,7 +75,7 @@ class ModuleCLIValidator:
     Validates a module directory and returns a detailed ValidationReport.
 
     Usage:
-        report = ModuleCLIValidator.validate(Path("modules/installed/hello_world"))
+        report = ModuleCLIValidator.validate(Path("modules/installed/meu_modulo"))
     """
 
     @staticmethod

@@ -76,7 +76,7 @@ def cli():
     \b
     Examples:
       techforge create-module
-      techforge validate-module modules/installed/hello_world
+      techforge validate-module modules/installed/meu_modulo
       techforge package-module . --output dist/
 
     \b

@@ -60,7 +60,7 @@ class ModuleValidator:
 
     Usage:
         result = ModuleValidator.validate(
-            module_path=Path("modules/installed/hello_world"),
+            module_path=Path("modules/installed/meu_modulo"),
             platform_version="1.0.0",
         )
     """

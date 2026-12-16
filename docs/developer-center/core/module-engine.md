@@ -209,7 +209,7 @@ Cada evento no journal tem:
 
 ## 10. Módulo hello_world
 
-**Localização:** `modules/installed/hello_world/`
+**Localização:** `core/backend/tests/fixtures/hello_world/` (fixture de teste; não vem instalado)
 
 **Propósito:** validar a arquitetura do Module Engine. Não é um módulo funcional.
 

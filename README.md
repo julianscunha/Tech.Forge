@@ -146,7 +146,7 @@ TechForge/
 │       └── store/             # zustand (nav, tema, sidebar)
 ├── modules/
 │   ├── repository/            # Catálogo local de pacotes .mod
-│   ├── installed/             # Módulos instalados (hello_world de exemplo)
+│   ├── installed/             # Módulos instalados (vazio no clone)
 │   └── cache/                 # Cache de downloads
 ├── launcher/                  # Splash · single-instance · health-readiness · shutdown ordenado
 ├── cli/techforge_cli/         # create/validate/package-module · start/stop/status

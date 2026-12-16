@@ -8,7 +8,7 @@ order: 1
 
 # Módulo de Referência: Hello World
 
-O módulo `hello_world` é o exemplo oficial que valida toda a arquitetura da plataforma. Ele não implementa lógica real — serve exclusivamente como referência.
+O módulo `hello_world` é o exemplo oficial que valida toda a arquitetura da plataforma. Ele fica em `core/backend/tests/fixtures/hello_world/` e não vem instalado. Ele não implementa lógica real — serve exclusivamente como referência.
 
 ## O que ele demonstra
 
@@ -93,15 +93,14 @@ export default function HelloWorldPage() {
 ## Validar com a CLI
 
 ```bash
-cd modules/installed/hello_world
-techforge validate-module .
+techforge validate-module core/backend/tests/fixtures/hello_world
 # → 20/20 checks passed ✓
 ```
 
 ## Usar como template
 
 ```bash
-cp -r modules/installed/hello_world/ modules/installed/meu_modulo/
+cp -r core/backend/tests/fixtures/hello_world/ modules/installed/meu_modulo/
 # Edite manifest.yaml, backend/main.py e frontend/index.tsx
-techforge validate-module meu_modulo/
+techforge validate-module modules/installed/meu_modulo/
 ```

@@ -16,8 +16,8 @@ from pathlib import Path
 # USER_DATA_DIR no import, e sem isto fixtures como `delete(Publisher)` apagavam o banco real.
 if "TECHFORGE_DATA_DIR" not in os.environ:
     _data_dir = Path(tempfile.mkdtemp(prefix="techforge-tests-"))
-    # Testes de integração esperam o módulo de referência instalado (o único versionado no repo)
-    _ref = Path(__file__).resolve().parents[3] / "modules" / "installed" / "hello_world"
+    # Testes de integração esperam o módulo de referência instalado (fixture em tests/fixtures/; o repo não traz módulos instalados)
+    _ref = Path(__file__).resolve().parent / "fixtures" / "hello_world"
     if _ref.is_dir():
         shutil.copytree(_ref, _data_dir / "modules" / "installed" / "hello_world",
                         ignore=shutil.ignore_patterns("__pycache__", "data", "cache", "temp", "exports"))
@@ -34,6 +34,7 @@ def _isolated_db_schema():
     """O banco temporário nasce vazio; testes que não sobem o app (lifespan) precisam do schema."""
     import asyncio
 
+    import app.main  # noqa: F401 — registra todos os models no Base antes do create_all
     from app.db.database import engine, init_db
 
     async def _create():

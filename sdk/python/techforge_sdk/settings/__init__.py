@@ -30,6 +30,8 @@ import logging
 from pathlib import Path
 from typing import Any, Optional
 
+from techforge_sdk._paths import module_data_dir
+
 logger = logging.getLogger("techforge.sdk.settings")
 
 
@@ -42,9 +44,9 @@ class SettingsSDK:
     def __init__(self, module_id: str, data_dir: Optional[Path] = None) -> None:
         self._module_id = module_id
         if data_dir is None:
-            data_dir = Path("modules") / "installed" / module_id / "data"
-        data_dir.mkdir(parents=True, exist_ok=True)
-        self._file = data_dir / "settings.json"
+            data_dir = module_data_dir(module_id)
+        # Pasta criada só ao gravar: o singleton `sdk` é instanciado no import.
+        self._file = Path(data_dir) / "settings.json"
         self._cache: dict[str, Any] = self._load()
         logger.debug("SettingsSDK initialised for '%s': %s", module_id, self._file)
 
@@ -111,6 +113,7 @@ class SettingsSDK:
         return {}
 
     def _save(self) -> None:
+        self._file.parent.mkdir(parents=True, exist_ok=True)
         self._file.write_text(
             json.dumps(self._cache, indent=2, ensure_ascii=False),
             encoding="utf-8",

@@ -18,6 +18,8 @@ from typing import Any, Optional
 
 import aiosqlite
 
+from techforge_sdk._paths import module_data_dir
+
 logger = logging.getLogger("techforge.sdk.database")
 
 
@@ -30,10 +32,10 @@ class DatabaseSDK:
     def __init__(self, module_id: str = "unknown", data_dir: Optional[Path] = None) -> None:
         self._module_id = module_id
         if data_dir is None:
-            data_dir = Path("modules") / "installed" / module_id / "data"
-        data_dir = Path(data_dir)
-        data_dir.mkdir(parents=True, exist_ok=True)
-        self._db_path = data_dir / f"{module_id}.db"
+            data_dir = module_data_dir(module_id)
+        # Pasta criada só na 1ª conexão: o singleton `sdk` (module_id="unknown") é
+        # instanciado no import e deixava modules/installed/unknown/ no CWD de quem importa.
+        self._db_path = Path(data_dir) / f"{module_id}.db"
         self._conn: Optional[aiosqlite.Connection] = None
         self._lock: Optional[asyncio.Lock] = None
         self._loop: Optional[asyncio.AbstractEventLoop] = None
@@ -73,6 +75,7 @@ class DatabaseSDK:
 
     async def _connection(self) -> aiosqlite.Connection:
         if self._conn is None:
+            self._db_path.parent.mkdir(parents=True, exist_ok=True)
             self._conn = await aiosqlite.connect(self._db_path)
             self._conn.row_factory = aiosqlite.Row
         return self._conn

@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from pydantic_settings import BaseSettings
@@ -7,6 +8,8 @@ from app.core.paths import ensure_user_data_dirs, install_dir, user_data_dir
 BASE_DIR = install_dir()
 USER_DATA_DIR = user_data_dir()
 ensure_user_data_dirs(USER_DATA_DIR)
+# O SDK dos módulos lê esta variável; sem ela gravava os dados no CWD do processo.
+os.environ.setdefault("TECHFORGE_DATA_DIR", str(USER_DATA_DIR))
 
 
 class Settings(BaseSettings):

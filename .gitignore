@@ -34,8 +34,6 @@ logs/*.txt
 logs/*.jsonl
 logs/pids/
 
-# Runtime state (gerado, não versionar)
-modules/installed/*/data/settings.json
 
 # Fase 16 §33 — manifesto de integridade do Core (gerado por build/instalação local)
 /core-integrity.json

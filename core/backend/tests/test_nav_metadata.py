@@ -17,6 +17,8 @@ import tempfile
 from pathlib import Path
 
 import pytest
+
+from app.core.settings import settings
 import yaml
 
 ROOT = Path(__file__).parent.parent.parent.parent
@@ -293,7 +295,7 @@ class TestNavigationBuilder:
 class TestRealModuleManifests:
 
     def test_hello_world_manifest_valid(self):
-        path = ROOT / "modules" / "installed" / "hello_world"
+        path = settings.MODULES_INSTALLED_PATH / "hello_world"
         m = ManifestParser.parse(path)
         assert m.icon  is not None
         assert m.order is not None

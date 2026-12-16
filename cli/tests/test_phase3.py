@@ -478,7 +478,7 @@ class TestSDKServices:
 class TestHelloWorldModule:
 
     def _load_module(self):
-        hw_path = ROOT / "modules" / "installed" / "hello_world" / "backend"
+        hw_path = ROOT / "core" / "backend" / "tests" / "fixtures" / "hello_world" / "backend"
         sys.path.insert(0, str(hw_path.parent.parent.parent))
         import importlib.util
         spec = importlib.util.spec_from_file_location(
@@ -518,7 +518,7 @@ class TestHelloWorldModule:
         assert any("ping" in r for r in routes)
 
     def test_hello_world_validates_with_cli(self):
-        hw = ROOT / "modules" / "installed" / "hello_world"
+        hw = ROOT / "core" / "backend" / "tests" / "fixtures" / "hello_world"
         report = ModuleCLIValidator.validate(hw)
         errors = [c for c in report.checks if not c.passed and c.level == "error"]
         assert not errors, f"hello_world validation errors: {[c.message for c in errors]}"
