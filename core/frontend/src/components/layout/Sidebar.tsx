@@ -94,24 +94,30 @@ interface StaticItem {
   path:  string
 }
 
-const RAIL_ITEM = 'flex items-center justify-center w-9 h-9 rounded-md transition-colors select-none'
+const RAIL_ITEM = 'flex items-center h-9 rounded-md transition-colors select-none'
+const railItem = (expanded: boolean) => cn(RAIL_ITEM, expanded ? 'w-full gap-2.5 px-2.5' : 'w-9 justify-center')
 
-function RailLink({ item }: { item: StaticItem }) {
+function RailLabel({ text }: { text: string }) {
+  return <span className="truncate text-sm whitespace-nowrap animate-fade-in">{text}</span>
+}
+
+function RailLink({ item, expanded }: { item: StaticItem; expanded: boolean }) {
   const Icon = item.icon
   return (
     <NavLink
       to={item.path}
       end={item.path === '/'}
-      title={item.label}
+      title={expanded ? undefined : item.label}
       aria-label={item.label}
       className={({ isActive }) => cn(
-        RAIL_ITEM,
+        railItem(expanded),
         isActive
           ? 'bg-[hsl(var(--accent-muted))] text-[hsl(var(--accent))]'
           : 'text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text))] hover:bg-[hsl(var(--bg-subtle))]',
       )}
     >
-      <Icon size={16} />
+      <Icon size={16} className="flex-shrink-0" />
+      {expanded && <RailLabel text={item.label} />}
     </NavLink>
   )
 }
@@ -157,6 +163,7 @@ export function Sidebar() {
   const [update, setUpdate] = useState<UpdateCheck | null>(null)
   const [menu, setMenu] = useState<MenuId | null>(null)
   const [category, setCategory] = useState<string | null>(null)
+  const [expanded, setExpanded] = useState(false)
   const closeTimer = useRef<number | undefined>(undefined)
 
   // Fetch navigation tree on mount — `refresh` (zustand action) é estável entre renders
@@ -169,7 +176,7 @@ export function Sidebar() {
     systemApi.checkUpdate().then(setUpdate).catch(() => {})
   }, [])
 
-  const closeAll = () => { setMenu(null); setCategory(null) }
+  const closeAll = () => { setMenu(null); setCategory(null); setExpanded(false) }
   // Atraso curto: cruzar o vão entre barra e menu não pode fechar tudo
   const scheduleClose = () => { closeTimer.current = window.setTimeout(closeAll, 300) }
   const cancelClose = () => window.clearTimeout(closeTimer.current)
@@ -204,7 +211,7 @@ export function Sidebar() {
       <div className="relative">
         <button
           type="button"
-          title={label}
+          title={expanded ? undefined : label}
           aria-label={label}
           aria-haspopup="menu"
           aria-expanded={open}
@@ -212,13 +219,17 @@ export function Sidebar() {
           // Como no Windows: com um menu já aberto, passar o mouse troca de menu
           onPointerEnter={() => { if (menu && menu !== id) { setCategory(null); setMenu(id) } }}
           className={cn(
-            RAIL_ITEM,
+            railItem(expanded),
             open
               ? 'bg-[hsl(var(--bg-subtle))] text-[hsl(var(--text))]'
               : 'text-[hsl(var(--text-muted))] hover:text-[hsl(var(--text))] hover:bg-[hsl(var(--bg-subtle))]',
           )}
         >
-          <Icon size={16} />
+          <Icon size={16} className="flex-shrink-0" />
+          {expanded && <>
+            <RailLabel text={label} />
+            <ChevronRight size={12} className="ml-auto flex-shrink-0 text-[hsl(var(--text-subtle))]" />
+          </>}
         </button>
         {open && (
           <div role="menu" aria-label={label} className={FLYOUT}>
@@ -231,26 +242,35 @@ export function Sidebar() {
   }
 
   return (
+    // Wrapper reserva só a largura da barra; o painel expande por cima do conteúdo
+    <div className="relative h-full flex-shrink-0 w-[var(--sidebar-collapsed-width)] z-40">
     <aside
-      onPointerEnter={cancelClose}
+      onPointerEnter={() => { cancelClose(); setExpanded(true) }}
       onPointerLeave={scheduleClose}
+      onFocus={() => { cancelClose(); setExpanded(true) }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) closeAll() }}
       onKeyDown={(e) => { if (e.key === 'Escape') closeAll() }}
       className={cn(
-        'flex flex-col items-center h-full flex-shrink-0 w-[var(--sidebar-collapsed-width)] z-40',
+        'absolute inset-y-0 left-0 flex flex-col transition-[width,box-shadow] duration-200 ease-out',
         'bg-[hsl(var(--bg-elevated))] border-r border-[hsl(var(--border-subtle))]',
+        expanded ? 'w-[var(--sidebar-width)] shadow-xl items-stretch' : 'w-[var(--sidebar-collapsed-width)] items-center',
       )}
     >
       {/* Logo */}
-      <div className="flex items-center justify-center h-[var(--header-height)] w-full flex-shrink-0 border-b border-[hsl(var(--border-subtle))]">
-        <div className="w-6 h-6 rounded-md bg-[hsl(var(--accent))] flex items-center justify-center" title="TechForge">
+      <div className={cn(
+        'flex items-center gap-2.5 h-[var(--header-height)] w-full flex-shrink-0 border-b border-[hsl(var(--border-subtle))]',
+        expanded ? 'px-3.5' : 'justify-center',
+      )}>
+        <div className="w-6 h-6 rounded-md bg-[hsl(var(--accent))] flex items-center justify-center flex-shrink-0" title="TechForge">
           <ChevronRight size={12} className="text-white" strokeWidth={2.5} />
         </div>
+        {expanded && <span className="font-semibold text-sm tracking-tight text-[hsl(var(--text))] whitespace-nowrap animate-fade-in">TechForge</span>}
       </div>
 
-      <nav className="flex-1 flex flex-col items-center gap-1 py-2">
-        {CORE_ITEMS.map(item => <RailLink key={item.id} item={item} />)}
+      <nav className={cn('flex-1 flex flex-col gap-1 py-2', expanded ? 'px-2' : 'items-center')}>
+        {CORE_ITEMS.map(item => <RailLink key={item.id} item={item} expanded={expanded} />)}
 
-        <div className="w-6 my-1 border-t border-[hsl(var(--border-subtle))]" />
+        <div className={cn('my-1 border-t border-[hsl(var(--border-subtle))]', expanded ? 'mx-2' : 'w-6 self-center')} />
 
         {menuButton('apps', 'Aplicações', LayoutGrid, <>
           {appCategories.length === 0 && <EmptyRow text="Nenhuma aplicação ativa" />}
@@ -287,9 +307,9 @@ export function Sidebar() {
           {services.map(m => <ModuleLink key={m.module_id} mod={m} onPick={closeAll} />)}
         </>)}
 
-        <div className="w-6 my-1 border-t border-[hsl(var(--border-subtle))]" />
+        <div className={cn('my-1 border-t border-[hsl(var(--border-subtle))]', expanded ? 'mx-2' : 'w-6 self-center')} />
 
-        {PLATFORM_ITEMS.map(item => <RailLink key={item.id} item={item} />)}
+        {PLATFORM_ITEMS.map(item => <RailLink key={item.id} item={item} expanded={expanded} />)}
       </nav>
 
       {/* Footer */}
@@ -307,5 +327,6 @@ export function Sidebar() {
         <p className="text-[9px] font-mono text-[hsl(var(--text-subtle))]">v{version ?? '…'}</p>
       </div>
     </aside>
+    </div>
   )
 }

@@ -25,7 +25,7 @@ export function DiagnosticsPage() {
       const [h, errs, execs] = await Promise.all([
         diagnosticsApi.health(),
         diagnosticsApi.errors(50),
-        diagnosticsApi.executions(50),
+        diagnosticsApi.executions(20), // só as últimas 20 — lista longa vira ruído
       ])
       setHealth(h)
       setErrors(errs)
