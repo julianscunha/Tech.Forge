@@ -1,6 +1,6 @@
 """Fase 6 Slice 2 — `techforge logs` + modo dev (spec §16/§17).
 
-Run:  cd D:/Github/Tech.Forge && core/backend/.venv/Scripts/python.exe -m pytest cli/tests/test_phase6_logs_dev.py -q
+Run (na raiz do repo):  core/backend/.venv/Scripts/python.exe -m pytest cli/tests/test_phase6_logs_dev.py -q
 """
 from __future__ import annotations
 

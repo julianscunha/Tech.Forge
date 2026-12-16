@@ -1,6 +1,6 @@
 """Fase 16 Slice 5 — `techforge repair-check` (spec §33).
 
-Run:  cd D:/Github/Tech.Forge && core/backend/.venv/Scripts/python.exe -m pytest cli/tests/test_phase16_repair_check.py -q
+Run (na raiz do repo):  core/backend/.venv/Scripts/python.exe -m pytest cli/tests/test_phase16_repair_check.py -q
 """
 from __future__ import annotations
 

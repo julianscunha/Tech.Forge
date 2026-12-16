@@ -3,7 +3,7 @@
 Consome a API do Documentation Engine — zero duplicação de lógica.
 Fallback offline: erro claro orientando subir a plataforma.
 
-Run:  cd D:/Github/Tech.Forge && core/backend/.venv/Scripts/python.exe -m pytest cli/tests/test_docs_command.py -q
+Run (na raiz do repo):  core/backend/.venv/Scripts/python.exe -m pytest cli/tests/test_docs_command.py -q
 """
 from __future__ import annotations
 

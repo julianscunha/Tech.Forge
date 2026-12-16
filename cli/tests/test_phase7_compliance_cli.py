@@ -1,6 +1,6 @@
 """Fase 7 §12 — validate-module inclui seção Documentation Compliance.
 
-Run:  cd D:/Github/Tech.Forge && core/backend/.venv/Scripts/python.exe -m pytest cli/tests/test_phase7_compliance_cli.py -q
+Run (na raiz do repo):  core/backend/.venv/Scripts/python.exe -m pytest cli/tests/test_phase7_compliance_cli.py -q
 """
 from __future__ import annotations
 

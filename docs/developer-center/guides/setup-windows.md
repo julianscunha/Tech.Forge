@@ -177,12 +177,12 @@ Verifique o arquivo `config\.env`:
 CORS_ORIGINS=["http://localhost:5173","http://127.0.0.1:5173"]
 ```
 
-### Caminhos com espaços (ex: `C:\Usuários\Juliano\Downloads`)
+### Caminhos com espaços (ex: `C:\Usuários\Maria\Downloads`)
 
 Prefira extrair o projeto para um caminho sem espaços ou acentos:
 - `C:\TechForge\` ✓
 - `C:\Projects\techforge\` ✓
-- `C:\Usuários\Juliano\Downloads\techforge\` ✗ (pode causar problemas)
+- `C:\Usuários\Maria\Downloads\techforge\` ✗ (pode causar problemas)
 
 ---
 

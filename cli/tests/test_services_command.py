@@ -3,7 +3,7 @@
 Consome a API do Service Registry (/api/v1/services*) — zero duplicação de
 lógica, mesmo padrão de cli/techforge_cli/commands/docs.py.
 
-Run:  cd D:/Github/Tech.Forge && core/backend/.venv/Scripts/python.exe -m pytest cli/tests/test_services_command.py -q
+Run (na raiz do repo):  core/backend/.venv/Scripts/python.exe -m pytest cli/tests/test_services_command.py -q
 """
 from __future__ import annotations
 
