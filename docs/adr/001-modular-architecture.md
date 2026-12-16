@@ -5,7 +5,7 @@ domain: [governanca-setup]
 tags: [architecture, adr]
 ---
 
-# ADR-001: Modular Architecture
+# ADR-001: Modular architecture
 
 **Status**: Accepted
 
@@ -30,22 +30,22 @@ monta módulos dentro de si.
 
 ## Consequences
 
-- Adicionar/remover funcionalidade nunca exige alterar o Core — só
+- Adicionar/remover funcionalidade nunca exige alterar o Core; basta
   instalar/desinstalar um `.mod`.
 - Um módulo com bug não derruba a plataforma (isolamento de falha via
   contrato de execução e ErrorBoundary no frontend).
 - Em contrapartida, qualquer necessidade genuinamente transversal
   (ex: um novo tipo de storage, um novo mecanismo de trust) precisa
   virar uma mudança de contrato do Core, não um workaround dentro de
-  um módulo — disciplina que exige revisão deliberada antes de mudar o
+  um módulo. Essa disciplina exige revisão deliberada antes de mudar o
   Core.
 
-## Alternatives Considered
+## Alternatives considered
 
 - **Monólito único**: mais simples de começar, mas acopla toda
-  funcionalidade futura ao mesmo ciclo de deploy/teste/versão — rejeitado
+  funcionalidade futura ao mesmo ciclo de deploy/teste/versão. Rejeitado
   por não escalar com o número de ferramentas internas planejadas.
 - **Plugins carregados só via processo separado (microserviços)**: isola
   mais, mas adiciona complexidade operacional (múltiplos processos,
-  comunicação de rede) desproporcional ao contexto Desktop single-user —
-  rejeitado por ora.
+  comunicação de rede) desproporcional ao contexto Desktop single-user. Rejeitado
+  por ora.

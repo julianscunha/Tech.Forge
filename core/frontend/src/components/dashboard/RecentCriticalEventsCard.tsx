@@ -32,7 +32,7 @@ export function RecentCriticalEventsCard() {
           {errors.map((e) => (
             <li key={e.id} className="text-xs text-[hsl(var(--text))] truncate">
               <span className="font-mono text-[hsl(var(--danger))]">{e.code ?? e.source}</span>
-              {' — '}
+              {': '}
               <span className="text-[hsl(var(--text-muted))]">{e.message}</span>
             </li>
           ))}

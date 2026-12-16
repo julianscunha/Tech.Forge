@@ -6,9 +6,9 @@ tags: [examples, hello-world, reference-module, walkthrough]
 order: 1
 ---
 
-# Módulo de Referência: Hello World
+# Módulo de referência: Hello World
 
-O módulo `hello_world` é o exemplo oficial que valida toda a arquitetura da plataforma. Ele fica em `core/backend/tests/fixtures/hello_world/` e não vem instalado. Ele não implementa lógica real — serve exclusivamente como referência.
+O módulo `hello_world` é o exemplo oficial que valida toda a arquitetura da plataforma. Ele fica em `core/backend/tests/fixtures/hello_world/` e não vem instalado. Ele não implementa lógica real; serve exclusivamente como referência.
 
 ## O que ele demonstra
 

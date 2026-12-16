@@ -13,7 +13,7 @@ TechForge Desktop numa máquina corporativa. Complementa o
 
 ## Requisitos
 
-- Windows 10/11 (plataforma inicial suportada — POSIX funciona em dev,
+- Windows 10/11 (plataforma inicial suportada; POSIX funciona em dev,
   mas o empacotamento atual é Windows-first).
 - Sem Python/Node necessários quando usando o backend empacotado
   (`scripts/build-backend.ps1`); modo dev/fonte exige Python 3.11+ e
@@ -24,16 +24,16 @@ TechForge Desktop numa máquina corporativa. Complementa o
 
 | O quê | Onde |
 |---|---|
-| Código (install dir) | Diretório do executável/repositório — read-only em produção |
+| Código (install dir) | Diretório do executável/repositório: read-only em produção |
 | Dados do usuário (DB, logs, módulos) | `%LOCALAPPDATA%\TechForge\TechForge` (Windows, produção instalada) |
 | Dados do usuário (dev/CI) | Raiz do repositório (coincide com o código) |
 
 Override explícito: variável de ambiente `TECHFORGE_DATA_DIR`. Nunca
-depender de caminho hardcoded — ver `app/core/paths.py`.
+depender de caminho hardcoded. Ver `app/core/paths.py`.
 
 ## Instalação
 
-Não há instalador Windows GUI (Inno Setup/MSI) hoje — pendência
+Não há instalador Windows GUI (Inno Setup/MSI) hoje: pendência
 registrada em [`docs/limitations.md`](../../limitations.md). Hoje: distribuir o executável
 gerado por `scripts/build-backend.ps1` + o build de produção do frontend
 (`core/frontend/dist/`), ou o código-fonte completo com `techforge start`.
@@ -46,14 +46,14 @@ Nada no Core assume acesso direto à internet além de:
 
 O Core inicia e funciona totalmente offline (`Core startup`, módulos
 locais, documentação local) sem internet. Configuração explícita de
-proxy HTTP/HTTPS/certificados corporativos ainda não existe como tela —
+proxy HTTP/HTTPS/certificados corporativos ainda não existe como tela:
 item preparado arquiteturalmente (nenhuma lib assume conexão direta sem
 seguir configuração de proxy do SO), sem tela de configuração dedicada
 ainda (ver [`docs/limitations.md`](../../limitations.md)).
 
 ## Logs
 
-- `logs/backend.log`, `logs/frontend.log`, `logs/launcher.log` —
+- `logs/backend.log`, `logs/frontend.log`, `logs/launcher.log`:
   `techforge logs --backend|--frontend|--launcher [-n N] [--follow]`.
 - Formato JSON-lines para o backend, com rotação por tamanho
   (`LOG_MAX_BYTES`) e retenção configurável por nível (`LOG_RETENTION_DAYS`).
@@ -71,7 +71,7 @@ backup automatizada ainda.
 Update flow completo do Core (check → download → validate → backup →
 install → restart → migration → validate) está previsto
 arquiteturalmente mas não implementado como fluxo de usuário ainda
-— reinstalar preservando o diretório de dados do usuário já cobre o caso
+. Reinstalar preservando o diretório de dados do usuário já cobre o caso
 prático hoje, dado que instalação e dados são fisicamente separados.
 
 ## Troubleshooting

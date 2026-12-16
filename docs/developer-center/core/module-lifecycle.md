@@ -9,7 +9,7 @@ order: 3
 # Ciclo de Vida dos Módulos
 
 Todo módulo TechForge deve implementar o contrato `ModuleContract`, que define
-os hooks de ciclo de vida. **Nem todos são chamados pelo Core hoje** — ver
+os hooks de ciclo de vida. **Nem todos são chamados pelo Core hoje**. Veja
 tabela abaixo antes do fluxo conceitual.
 
 ## Fluxo completo (conceitual)
@@ -28,16 +28,16 @@ upgrade(v)  ← chamado ao atualizar (from_version como parâmetro)
 uninstall() ← chamado ao remover permanentemente
 ```
 
-## O que o Core realmente chama hoje
+## O que o Core chama hoje
 
 | Hook | Chamado pelo Core? | Quando |
 |---|---|---|
-| `enable()` | ✅ Sim | `POST /api/v1/marketplace/activate/{id}` |
-| `disable()` | ✅ Sim | `POST /api/v1/marketplace/deactivate/{id}` |
-| `health_check()` | ✅ Sim | `GET /api/v1/health`, sob demanda |
-| `uninstall()` | ✅ Sim | `PackageManager.remove()` |
-| `install()` | ❌ Não | Declarado no contrato, mas nenhum caminho de código do Core o invoca — `PackageManager.install()` extrai o pacote e atualiza o registry, sem chamar o hook do módulo |
-| `upgrade(from_version)` | ❌ Não | Mesma situação — `PackageManager.update()` não invoca o hook |
+| `enable()` | Sim | `POST /api/v1/marketplace/activate/{id}` |
+| `disable()` | Sim | `POST /api/v1/marketplace/deactivate/{id}` |
+| `health_check()` | Sim | `GET /api/v1/health`, sob demanda |
+| `uninstall()` | Sim | `PackageManager.remove()` |
+| `install()` | Não | Declarado no contrato, mas nenhum caminho de código do Core o invoca. `PackageManager.install()` extrai o pacote e atualiza o registry, sem chamar o hook do módulo |
+| `upgrade(from_version)` | Não | Mesma situação: `PackageManager.update()` não invoca o hook |
 
 Implemente `install()`/`upgrade()` se quiser, mas não dependa deles rodando
 automaticamente: hoje eles só existem no contrato do SDK.
@@ -101,7 +101,7 @@ return HealthResult.fail("Database unreachable.", code=503)
 
 ## Testar o lifecycle em dev sem empacotar um `.mod`
 
-`ModuleLoader.scan_installed()` (rodado no boot) só monta o router do módulo — não chama `install()`/`enable()`/`health_check()`. O caminho oficial para exercitar os hooks reais durante o desenvolvimento é:
+`ModuleLoader.scan_installed()` (rodado no boot) só monta o router do módulo e não chama `install()`/`enable()`/`health_check()`. O caminho oficial para exercitar os hooks reais durante o desenvolvimento é:
 
 ```bash
 POST /api/v1/marketplace/activate/{module_id}     # chama enable()

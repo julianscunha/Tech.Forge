@@ -7,7 +7,7 @@ domain: [arquitetura-core]
 > Nota: este documento foi movido da raiz de docs/ e é complementar à visão
 > canônica no Developer Center. Conteúdo histórico preservado.
 
-# TechForge — Module Engine
+# TechForge: Module Engine
 
 ## Documentação Técnica
 
@@ -17,7 +17,7 @@ domain: [arquitetura-core]
 
 O Module Engine implementa toda a infraestrutura de plugins sem nenhum módulo funcional de negócio.
 O objetivo é que novos módulos possam ser adicionados colocando um diretório em
-`modules/installed/` e reiniciando o backend — sem alterar uma linha do Core.
+`modules/installed/` e reiniciando o backend, sem alterar uma linha do Core.
 
 ---
 
@@ -64,7 +64,7 @@ API disponível em /api/v1/registry/modules
 
 | Campo            | Tipo   | Validação                              |
 |------------------|--------|----------------------------------------|
-| `id`             | string | snake_case, 2–64 chars, começa com letra |
+| `id`             | string | snake_case, de 2 a 64 caracteres, começa com letra |
 | `name`           | string | não vazio                              |
 | `version`        | string | semver (X.Y.Z)                         |
 | `category`       | string | não vazio                              |
@@ -102,10 +102,10 @@ API disponível em /api/v1/registry/modules
 
 **Verificações (em ordem):**
 
-1. **Manifest** — delega ao ManifestParser; qualquer ManifestError → `INVALID`
-2. **Subdirectórios obrigatórios** — `backend/` e `frontend/` devem existir → `INVALID` se ausentes
-3. **Entry points** — os caminhos declarados em `entry_backend` e `entry_frontend` devem existir no disco
-4. **Compatibilidade de versão** — `platform_min_version ≤ platform_version ≤ platform_max_version` → `INCOMPATIBLE` se fora do intervalo
+1. **Manifest**: delega ao ManifestParser; qualquer ManifestError → `INVALID`
+2. **Subdirectórios obrigatórios**: `backend/` e `frontend/` devem existir → `INVALID` se ausentes
+3. **Entry points**: os caminhos declarados em `entry_backend` e `entry_frontend` devem existir no disco
+4. **Compatibilidade de versão**: `platform_min_version ≤ platform_version ≤ platform_max_version` → `INCOMPATIBLE` se fora do intervalo
 
 **Avisos (não bloqueantes):**
 - `assets/` ausente
@@ -119,7 +119,7 @@ API disponível em /api/v1/registry/modules
 **Localização:** `core/backend/app/module_engine/registry.py`
 
 Singleton in-memory (`from app.module_engine.registry import registry`) que
-armazena e serve o estado runtime de todos os módulos — é a fonte única de
+armazena e serve o estado runtime de todos os módulos e é a fonte única de
 verdade consultada por toda a aplicação (navegação, APIs, Marketplace).
 
 API completa (leitura/escrita, estados possíveis, endpoints REST, hot

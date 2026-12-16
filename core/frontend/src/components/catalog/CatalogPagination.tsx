@@ -61,7 +61,7 @@ export function CatalogPagination({
       <div className="flex items-center justify-between flex-wrap gap-4">
         {/* Info */}
         <div className="text-xs text-[hsl(var(--text-muted))]">
-          Mostrando <span className="font-medium text-[hsl(var(--text))]">{startItem}</span>–<span className="font-medium text-[hsl(var(--text))]">{endItem}</span> de <span className="font-medium text-[hsl(var(--text))]">{total}</span>
+          Mostrando <span className="font-medium text-[hsl(var(--text))]">{startItem}</span> a <span className="font-medium text-[hsl(var(--text))]">{endItem}</span> de <span className="font-medium text-[hsl(var(--text))]">{total}</span>
         </div>
 
         {/* Page size selector */}

@@ -12,7 +12,7 @@ O Package Manager é o único componente autorizado a escrever em `modules/insta
 
 > Esta página é a visão geral. Para estrutura de diretórios, repository
 > providers e detalhes internos de implementação, veja
-> [Package Manager — Internals](package-manager-internals.md).
+> [Package Manager: Internals](package-manager-internals.md).
 
 ## Operações
 
@@ -85,4 +85,4 @@ GET    /api/v1/marketplace/log
 |-----------|----------|
 | `COMPATIBLE` | platform_version dentro do range |
 | `WARNING` | mesmo major, minor próximo ao limite |
-| `INCOMPATIBLE` | fora do range — instalação bloqueada |
+| `INCOMPATIBLE` | fora do range: instalação bloqueada |

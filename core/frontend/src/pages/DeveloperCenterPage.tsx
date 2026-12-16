@@ -374,7 +374,7 @@ export function DeveloperCenterPage() {
             <div className="max-w-4xl mx-auto px-8 py-8">
               <h1 className="text-xl font-semibold text-[hsl(var(--text))] mb-1">Dependency Graph</h1>
               <p className="text-xs text-[hsl(var(--text-muted))] mb-6">
-                Topologia real de dependências entre módulos instalados.
+                Topologia das dependências entre módulos instalados.
               </p>
               {loading ? (
                 <p className="text-xs text-[hsl(var(--text-subtle))]">Carregando…</p>

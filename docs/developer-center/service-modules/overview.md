@@ -6,7 +6,7 @@ order: 1
 ---
 # Service Modules
 
-Service Modules são módulos que expõem funcionalidades para outros módulos consumirem. Eles publicam um **contrato de serviço** em `docs/contracts/api.yaml`.
+Service Modules são módulos que expõem funcionalidades para outros módulos consumirem. Eles publicam um contrato de serviço em `docs/contracts/api.yaml`.
 
 ## Identificação
 
@@ -20,7 +20,7 @@ category: Infrastructure
 vendor: TechForge
 ```
 
-## Contrato de serviço — api.yaml
+## Contrato de serviço: api.yaml
 
 O arquivo `docs/contracts/api.yaml` define a interface pública do serviço:
 
@@ -66,11 +66,11 @@ exports:
 
 Ao acessar um Service Module no Developer Center, você verá:
 
-- **Nome e versão** do serviço
-- **Descrição** completa
-- **Dependências** (outros serviços que este serviço usa)
-- **Exports** — cada função com parâmetros, tipos e exemplos
-- **Consumidores** — módulos que usam este serviço
+- Nome e versão do serviço
+- Descrição completa
+- Dependências (outros serviços que este serviço usa)
+- Exports: cada função com parâmetros, tipos e exemplos
+- Consumidores: módulos que usam este serviço
 
 ## Como consumir um serviço
 

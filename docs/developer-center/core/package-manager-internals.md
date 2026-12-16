@@ -7,7 +7,7 @@ domain: [arquitetura-core]
 > Documentação técnica profunda, complementar à visão geral em
 > [Package Manager](package-manager.md).
 
-# TechForge — Package Manager & Marketplace
+# TechForge: Package Manager e Marketplace
 
 ## Documentação Técnica
 
@@ -16,8 +16,8 @@ domain: [arquitetura-core]
 ## 1. Visão Geral
 
 O Package Manager implementa a infraestrutura completa de gestão de pacotes da plataforma.
-O **Package Manager** é o único componente autorizado a escrever em `modules/installed/`.
-O **Marketplace** é a interface de usuário que delega todas as operações ao Package Manager.
+O Package Manager é o único componente autorizado a escrever em `modules/installed/`.
+O Marketplace é a interface de usuário que delega todas as operações ao Package Manager.
 
 Nenhuma linha do Core foi modificada para adicionar estas funcionalidades.
 
@@ -61,7 +61,7 @@ O `.mod` é um ZIP estruturado com a seguinte árvore interna:
 
 **Geração:** `techforge package-module <path>` (CLI)
 
-**Sidecar de checksum:** `<filename>.mod.sha256` — SHA-256 do arquivo ZIP completo.
+**Sidecar de checksum:** `<filename>.mod.sha256`: SHA-256 do arquivo ZIP completo.
 
 **Assinatura digital (ainda não implementada):**
 `META-INF/SIGNATURE` será adicionado pelo serviço de signing.
@@ -159,8 +159,8 @@ class RepositoryProvider(ABC):
 
 | Implementação | Estado | Descrição |
 |---|---|---|
-| `LocalRepositoryProvider` | ✅ Implementado | Lê .mod de `modules/repository/` |
-| `CustomCatalogProvider` | ✅ Implementado | Instalação remota via catálogo GitHub — ver `CatalogAggregator` |
+| `LocalRepositoryProvider` | Implementado | Lê .mod de `modules/repository/` |
+| `CustomCatalogProvider` | Implementado | Instalação remota via catálogo GitHub: ver `CatalogAggregator` |
 
 ---
 
@@ -209,7 +209,7 @@ Ainda não implementado: persistência em tabela SQLite para auditoria e Central
 
 ---
 
-## 12. Fluxo Completo — do CLI ao Marketplace
+## 12. Fluxo completo: do CLI ao Marketplace
 
 ```
 1. techforge create-module          → scaffold em qualquer diretório

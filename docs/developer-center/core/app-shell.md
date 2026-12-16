@@ -46,10 +46,10 @@ O App Shell é a estrutura visual permanente que envolve todos os módulos. É f
 
 ## Restrições para módulos
 
-Os módulos **não podem**:
+Os módulos não podem:
 - Modificar o Header
 - Adicionar itens ao Sidebar diretamente
 - Abrir novas abas ou janelas
 - Registrar elementos visuais globais
 
-Os módulos **apenas** declaram metadados no `manifest.yaml` e o Core constrói a navegação automaticamente.
+Os módulos apenas declaram metadados no `manifest.yaml` e o Core constrói a navegação automaticamente.

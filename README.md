@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/banner.svg" alt="TechForge — plataforma corporativa modular" width="100%" />
+<img src="docs/assets/banner.svg" alt="TechForge: plataforma corporativa modular" width="100%" />
 
 **A modular platform engine for technical & business tools.**
 
@@ -11,17 +11,17 @@ Build once as a module — install, run and document it inside a single lightwei
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.4-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![SQLite](https://img.shields.io/badge/SQLite-async-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-[![Tests](https://img.shields.io/badge/tests-962%20passing-brightgreen)](#-testes)
+[![Tests](https://img.shields.io/badge/tests-985%20passing-brightgreen)](#testes)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-ff69b4)](#-contribuindo)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-ff69b4)](#contribuindo)
 
 </div>
 
 ---
 
-## ✨ O que é o TechForge?
+## O que é o TechForge?
 
-TechForge é uma **plataforma core modular, local-first e otimizada para desktop**, feita para hospedar ferramentas técnicas e comerciais como **módulos plugáveis**: sizing de backup, health checks de virtualização, análise de leads, integrações cloud — qualquer ferramenta interna pode se tornar um módulo.
+TechForge é uma **plataforma core modular, local-first e otimizada para desktop**, feita para hospedar ferramentas técnicas e comerciais como **módulos plugáveis**: sizing de backup, health checks de virtualização, análise de leads, integrações cloud. Qualquer ferramenta interna pode se tornar um módulo.
 
 O Core é **pequeno e estável**. Toda funcionalidade de negócio vive em módulos com ciclo de vida completo:
 
@@ -33,45 +33,45 @@ descoberta → validação → registro → instalação → execução → docu
 
 > Pensa na sua rotina hoje: uma aba pro monitoramento, outra pro cofre de
 > senhas, outra pro acesso remoto aos servidores, mais uma pro dashboard de
-> backup, outra pro chamado aberto — cada sistema com login próprio, visual
+> backup, outra pro chamado aberto, cada sistema com login próprio, visual
 > próprio, e zero contexto entre eles. Trocar de ferramenta é trocar de aba,
 > de senha, de mental model.
 >
 > No TechForge isso tudo é **módulo** dentro da mesma plataforma: mesma
 > navegação, mesmo login, mesma tela. Monitoramento, cofre de senhas e
 > acesso remoto convivendo lado a lado, sem abrir dez sistemas pra fazer
-> uma tarefa. Você instala só o que precisa, organiza do seu jeito — e
+> uma tarefa. Você instala só o que precisa, organiza do seu jeito, e
 > quando aparece uma ferramenta nova, interna ou de terceiros, ela entra
 > como mais um módulo, não mais um sistema pra gerenciar.
 
 | Monólito tradicional | TechForge |
 |---|---|
-| Cada ferramenta é um projeto separado | Todas as ferramentas em **uma única plataforma** |
+| Cada ferramenta é um projeto separado | Todas as ferramentas em uma única plataforma |
 | UI, auth, config e logs duplicados a cada app | Infraestrutura compartilhada: shell, navegação, package manager, docs |
 | Deploy e atualização manuais por ferramenta | `.mod` empacotado, instalado e atualizado com rollback |
-| Conhecimento espalhado | **Documentation Engine** indexa tudo, com busca e contexto p/ IA |
-| Cada equipe reinventa login, tema e navegação | Personalize do seu jeito — módulos que você instala, na ordem que faz sentido pra você |
+| Conhecimento espalhado | Documentation Engine indexa tudo, com busca e contexto p/ IA |
+| Cada equipe reinventa login, tema e navegação | Personalize do seu jeito: módulos que você instala, na ordem que faz sentido pra você |
 
 Pensa nisso como o **VS Code das ferramentas internas da sua empresa**: um
 core enxuto que não faz nada de negócio sozinho, e uma extensão pra cada
-coisa que você precisa — sem esperar um roadmap de terceiro pra ter a
+coisa que você precisa, sem esperar um roadmap de terceiro pra ter a
 ferramenta que falta, você mesmo cria o módulo.
 
-### Este repositório é só a plataforma — os módulos ficam à parte
+### Este repositório é só a plataforma; os módulos ficam à parte
 
 Este repositório (`Tech.Forge`) contém **só o Core**: o motor que carrega,
 executa e gerencia módulos. Ele **não vem com módulos de negócio prontos**
 (fora dois exemplos de referência usados internamente para testes).
 
-Os módulos reais — as ferramentas que você de fato usa dentro da
-plataforma — vivem num catálogo separado:
+Os módulos reais, as ferramentas que você de fato usa dentro da
+plataforma, vivem num catálogo separado:
 **[`Tech.Forge.Modules`](https://github.com/julianscunha/Tech.Forge.Modules)**.
 Se você quer ver o que já existe pra instalar, ou criar um módulo novo,
 é lá que você deve ir depois de ter o Core rodando.
 
 ---
 
-## 🏗️ Arquitetura
+## Arquitetura
 
 <details>
 <summary><b>Diagrama (Desktop, Core Backend, Core Frontend)</b></summary>
@@ -127,7 +127,7 @@ flowchart TD
 
 ---
 
-## 📦 Estrutura do Projeto
+## Estrutura do projeto
 
 ```text
 TechForge/
@@ -153,12 +153,12 @@ TechForge/
 ├── sdk/python/                # SDK para desenvolvedores de módulos
 ├── docs/                      # INDEX.md · architecture/ · adr/ · developer-center/ · limitations.md · roadmap.md
 ├── config/                    # .env
-└── tests/ → core/backend/tests/  # 959 testes pytest (unit/integration/contract/e2e/smoke)
+└── tests/ → core/backend/tests/  # 985 testes pytest (unit/integration/contract/e2e/smoke)
 ```
 
 ---
 
-## 🚀 Quick Start
+## Início rápido
 
 ### Pré-requisitos
 
@@ -192,7 +192,7 @@ python run.py
 # Health   → GET /api/v1/platform/health  {status, platform, version}
 ```
 
-⚠️ Rode sempre a partir de `core/backend/` — o caminho do SQLite é relativo ao CWD.
+Rode sempre a partir de `core/backend/`. O caminho do SQLite é relativo ao CWD.
 </details>
 
 <details>
@@ -222,22 +222,22 @@ DATABASE_URL=sqlite+aiosqlite:///.../config/techforge.db
 CORS_ORIGINS=["http://localhost:5173"]
 ```
 
-Trocar `DATABASE_URL` prepara migração futura para PostgreSQL — dependências
+Trocar `DATABASE_URL` prepara migração futura para PostgreSQL. Dependências
 específicas de SQLite ficam isoladas na camada de dados.
 </details>
 
 ---
 
-## 🧪 Testes
+## Testes
 
-962 testes no backend (`core/backend/tests/`), organizados por nível via
+985 testes no backend (`core/backend/tests/`), organizados por nível via
 `pytest` markers (`unit`/`integration`/`contract`/`e2e`/`smoke`/`regression`,
 `--strict-markers`); 137 no CLI (`cli/tests/`). CI roda tudo automaticamente
 em cada push/PR ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)),
 com `timeout-minutes` como teto de segurança em todo job/step.
 
 > Falhas isoladas e raras dependem de ordem de execução da suíte completa
-> (passam sozinhas) — não são regressão, ver [`docs/limitations.md`](docs/limitations.md).
+> (passam sozinhas), não são regressão, ver [`docs/limitations.md`](docs/limitations.md).
 
 ```bash
 cd core/backend
@@ -260,7 +260,7 @@ python -m pytest tests -q
 ```
 
 <details>
-<summary><b>Release Readiness — gate agregado antes de uma release</b></summary>
+<summary><b>Release readiness: gate agregado antes de uma release</b></summary>
 
 ```bash
 techforge release-check                             # 5 checks vivos + pytest + npm build
@@ -273,9 +273,9 @@ Sai com código != 0 (`Release: BLOCKED`) se qualquer checagem falhar.
 
 ---
 
-## 🧩 Criando seu primeiro módulo
+## Criando seu primeiro módulo
 
-Todo módulo é um pacote `.mod` (ZIP) com um `manifest.yaml` declarativo —
+Todo módulo é um pacote `.mod` (ZIP) com um `manifest.yaml` declarativo:
 ver a [referência completa dos campos](docs/developer-center/reference/manifest.md):
 
 ```yaml
@@ -307,17 +307,17 @@ techforge package-module ./meu_modulo   # gera meu_modulo.mod (ZIP assinável)
 O módulo aparece automaticamente na navegação, seus endpoints são montados
 sob `/api/v1` e sua documentação entra no índice com score de completude.
 
-> ⚠️ **`sdk.database` e `asyncio.run()` por chamada:** se seu código faz
+> **`sdk.database` e `asyncio.run()` por chamada:** se seu código faz
 > `asyncio.run(sdk.database.execute(...))` chamada a chamada (em vez de um
-> loop só pro processo todo — comum em scripts, testes e handlers síncronos),
+> loop só pro processo todo, comum em scripts, testes e handlers síncronos),
 > atualize o SDK antes de escrever o módulo. Versões anteriores a essa
 > correção vazavam uma thread por chamada nesse padrão de uso, podendo
-> travar o processo do módulo silenciosamente sem erro nenhum no log — ver
+> travar o processo do módulo silenciosamente sem erro nenhum no log. Ver
 > `[Unreleased] > Fixed` no [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
-## 🔌 API Reference
+## Referência da API
 
 <details open>
 <summary><b>Platform & Runtime</b></summary>
@@ -449,7 +449,7 @@ CLI: `techforge diagnostics` · `techforge modules diagnostics <id>` · `techfor
 
 ---
 
-## 🗺️ Roadmap
+## Roadmap
 
 Ver [`docs/roadmap.md`](docs/roadmap.md) para o que já está pronto e o que
 depende de decisões de produto ainda em aberto (multiusuário/servidor
@@ -458,9 +458,9 @@ conscientes de escopo estão em [`docs/limitations.md`](docs/limitations.md).
 
 ---
 
-## 🤝 Contribuindo
+## Contribuindo
 
-A comunidade mantém o ecossistema **através de módulos** — o Core permanece pequeno de propósito.
+A comunidade mantém o ecossistema **através de módulos**. O Core permanece pequeno de propósito.
 
 1. Fork → branch → `techforge create-module`
 2. Siga o guia: [`docs/developer-center/guides/development-guide.md`](docs/developer-center/guides/development-guide.md)
@@ -476,7 +476,7 @@ Guia completo (setup local, Core vs. módulo, padrão de commit) em
 [`CONTRIBUTING.md`](CONTRIBUTING.md). Encontrou uma vulnerabilidade? Veja
 [`SECURITY.md`](SECURITY.md) em vez de abrir uma issue pública.
 
-## 📖 Documentação
+## Documentação
 
 | Doc | Conteúdo |
 |---|---|
@@ -492,5 +492,5 @@ Guia completo (setup local, Core vs. módulo, padrão de commit) em
 ---
 
 <div align="center">
-<sub>TechForge — Local first. Modular by design. Lean by principle.</sub>
+<sub>TechForge · Local first. Modular by design. Lean by principle.</sub>
 </div>

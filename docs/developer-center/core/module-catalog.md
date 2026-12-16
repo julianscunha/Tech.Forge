@@ -15,37 +15,37 @@ O Catálogo de Módulos é a camada de distribuição do TechForge. Ele agrega m
 (repositório local, catálogo oficial, repositórios customizados) e permite instalação remota com
 acompanhamento de progresso e recuperação de erros.
 
-**Princípios-chave:**
-- **Múltiplas fontes, uma prioridade:** LOCAL > OFFICIAL_CATALOG > CUSTOM_CATALOG(s)
-- **Sem instalação parcial:** Falha retorna a um estado limpo; sucesso garante consistência
-- **Resiliência de rede:** Uma fonte indisponível não bloqueia as demais
-- **Instalação orientada pelo cliente:** Usuário clica explicitamente em "instalar"; sem polling em segundo plano
+Princípios-chave:
+- Múltiplas fontes, uma prioridade: LOCAL > OFFICIAL_CATALOG > CUSTOM_CATALOG(s)
+- Sem instalação parcial: falha retorna a um estado limpo; sucesso garante consistência
+- Resiliência de rede: uma fonte indisponível não bloqueia as demais
+- Instalação orientada pelo cliente: usuário clica explicitamente em "instalar"; sem polling em segundo plano
 
 ---
 
 ## Tipos de Fonte
 
 ### Repositório Local
-- **Localização:** `modules/repository/` em disco
-- **Formato:** arquivos `.mod` (arquivos ZIP)
-- **Descoberta:** varredura do sistema de arquivos na inicialização da plataforma
-- **Uso:** desenvolvimento, contribuições da comunidade
+- Localização: `modules/repository/` em disco
+- Formato: arquivos `.mod` (arquivos ZIP)
+- Descoberta: varredura do sistema de arquivos na inicialização da plataforma
+- Uso: desenvolvimento, contribuições da comunidade
 
 ### Catálogo Oficial
-- **Hospedado por:** TechForge (nós)
-- **URL:** fixa em `settings.OFFICIAL_CATALOG_BASE_URL` (não em `CatalogSourceConfig` —
+- Hospedado por: TechForge (nós)
+- URL: fixa em `settings.OFFICIAL_CATALOG_BASE_URL` (não em `CatalogSourceConfig`;
   essa tabela é só para fontes customizadas), hoje apontando para
   `https://raw.githubusercontent.com/julianscunha/Tech.Forge.Modules/main/modules`
-- **Formato:** `index.json` (metadados de todos os módulos) + arquivos `.mod`
-- **Gerado por:** pipeline de CI/CD (ver "Publicação" abaixo)
-- **Uso:** módulos verificados; atualizações automáticas via sincronização do registry
+- Formato: `index.json` (metadados de todos os módulos) + arquivos `.mod`
+- Gerado por: pipeline de CI/CD (ver "Publicação" abaixo)
+- Uso: módulos verificados; atualizações automáticas via sincronização do registry
 
 ### Catálogo Customizado
-- **Hospedado por:** terceiros (GitHub, GitLab, self-hosted)
-- **URL:** configurada pelo usuário por fonte em `CatalogSourceConfig`
-- **Formato:** GitHub Contents API + estrutura de pastas (sem automação necessária)
-- **Descoberta:** pasta `modules/<id>/manifest.yaml` por módulo
-- **Uso:** fontes específicas de organização, mantidas pelo próprio usuário
+- Hospedado por: terceiros (GitHub, GitLab, self-hosted)
+- URL: configurada pelo usuário por fonte em `CatalogSourceConfig`
+- Formato: GitHub Contents API + estrutura de pastas (sem automação necessária)
+- Descoberta: pasta `modules/<id>/manifest.yaml` por módulo
+- Uso: fontes específicas de organização, mantidas pelo próprio usuário
 
 ---
 
@@ -66,7 +66,7 @@ class CatalogSourceConfig(Base):
     updated_at: datetime
 ```
 
-**Múltiplas fontes customizadas são permitidas.** Sem limite; a ordem importa (ordem de criação = prioridade).
+Múltiplas fontes customizadas são permitidas. Sem limite; a ordem importa (ordem de criação = prioridade).
 
 ---
 
@@ -94,9 +94,9 @@ Publicado em `https://raw.githubusercontent.com/julianscunha/Tech.Forge.Modules/
 ```
 
 Formato real gerado por `techforge catalog build-index` (validado contra um `index.json`
-real servido localmente). `mod_url` é relativo ao `base_url` da fonte
-— `OfficialCatalogProvider` resolve `f"{base_url}/{mod_url}"` quando não é uma URL absoluta.
-O caminho é aninhado por módulo (`<id>/<id>-<versão>.mod`, não um arquivo solto) — cada
+real servido localmente). `mod_url` é relativo ao `base_url` da fonte.
+`OfficialCatalogProvider` resolve `f"{base_url}/{mod_url}"` quando não é uma URL absoluta.
+O caminho é aninhado por módulo (`<id>/<id>-<versão>.mod`, não um arquivo solto). Cada
 versão já publicada de um módulo fica empilhada na mesma pasta, para sempre; `index.json`
 sempre aponta só para a mais recente.
 
@@ -110,7 +110,7 @@ Isso:
 2. Compacta cada módulo em `.mod`
 3. Escreve `index.json` com os metadados
 
-**Sem etapa de PR/revisão:** os arquivos `.mod` são construídos a partir do código-fonte a cada merge;
+Sem etapa de PR/revisão: os arquivos `.mod` são construídos a partir do código-fonte a cada merge;
 o índice é regenerado automaticamente.
 
 ---
@@ -134,7 +134,7 @@ your-repo/
       frontend/
 ```
 
-**É só isso.** A plataforma:
+É só isso. A plataforma:
 1. Lista `modules/` via GitHub Contents API
 2. Lê `manifest.yaml` de cada pasta
 3. Em `POST /marketplace/install-remote/{id}`, baixa todos os arquivos e os compacta
@@ -151,7 +151,7 @@ Quando o mesmo `module_id` aparece em mais de 1 fonte, a UI avisa o usuário:
 "Disponível em 3 fontes" (chip no card)
 ```
 
-O usuário escolhe de qual fonte instalar. **Nenhuma seleção silenciosa.**
+O usuário escolhe de qual fonte instalar. Nenhuma seleção silenciosa.
 
 A detecção de conflitos é automática via `detect_conflicts(packages: list[PackageInfo])`.
 
@@ -159,17 +159,17 @@ A detecção de conflitos é automática via `detect_conflicts(packages: list[Pa
 
 ## Cache
 
-**Por fonte, em memória, com TTL.**
+Por fonte, em memória, com TTL.
 
-- **TTL padrão:** 15 minutos (configurável em `settings.py`)
-- **Chave de cache:** `source_id`
-- **Gatilhos de invalidação:**
+- TTL padrão: 15 minutos (configurável em `settings.py`)
+- Chave de cache: `source_id`
+- Gatilhos de invalidação:
   - TTL expira → a próxima chamada busca de novo
   - Usuário clica em "Atualizar" → `force_refresh=True` ignora o TTL
   - URL do `CatalogSourceConfig` editada → cache limpo imediatamente
   - Fonte removida → cache limpo imediatamente
 
-**Importante:** baixar um módulo (instalar) nunca usa cache.
+Baixar um módulo (instalar) nunca usa cache.
 `fetch_mod_path()` sempre busca da fonte ao vivo no clique do usuário.
 
 ---
@@ -194,7 +194,7 @@ Job → DONE (ou FAILED com mensagem de erro)
 GET /marketplace/install-jobs/{job_id} — polling de progresso
 ```
 
-**Sem WebSocket/SSE.** Polling simples; a UI atualiza a cada 500–1000ms.
+Sem WebSocket/SSE. Polling simples; a UI atualiza a cada 500–1000ms.
 
 ---
 
@@ -202,10 +202,10 @@ GET /marketplace/install-jobs/{job_id} — polling de progresso
 
 Módulos remotos passam pelo mesmo pipeline de verificação que os locais:
 
-1. **Integridade** (SHA-256 por arquivo) — gerada durante a instalação
-2. **Assinatura** (opcional, depende do provider)
-3. **Publicador** (resolvido a partir do manifest)
-4. **Nível de Confiança** (TRUSTED, VERIFIED, UNVERIFIED, MODIFIED, INVALID)
+1. Integridade (SHA-256 por arquivo), gerada durante a instalação
+2. Assinatura (opcional, depende do provider)
+3. Publicador (resolvido a partir do manifest)
+4. Nível de Confiança (TRUSTED, VERIFIED, UNVERIFIED, MODIFIED, INVALID)
 
 Não há diferença na verificação; todos os módulos são módulos.
 
@@ -215,9 +215,9 @@ Não há diferença na verificação; todos os módulos são módulos.
 
 O agregador cria notificações apenas em *transições* de disponibilidade:
 
-- **Fonte estava disponível, agora não está:** "Catálogo indisponível" (nível warning)
-- **Dedupe:** apenas 1 notificação por transição; falhas repetidas não geram spam
-- **Fonte se recupera:** notificação opcional (detalhe de implementação; atualmente não é enviada)
+- Fonte estava disponível, agora não está: "Catálogo indisponível" (nível warning)
+- Dedupe: apenas 1 notificação por transição; falhas repetidas não geram spam
+- Fonte se recupera: notificação opcional (detalhe de implementação; atualmente não é enviada)
 
 ---
 
@@ -280,22 +280,22 @@ techforge catalog build-index <source_dir> --output <catalog_dir>
 
 ## Limitações Conhecidas
 
-1. **`CustomCatalogProvider` só suporta GitHub Contents API.**
+1. `CustomCatalogProvider` só suporta GitHub Contents API.
    - GitHub, GitLab (com API compatível), outros hosts Git com suporte a Contents API.
    - GitLab self-hosted ou Gitea exigem um adapter dedicado (ainda não implementado).
 
-2. **Sem rollback completo em falha de atualização.**
+2. Sem rollback completo em falha de atualização.
    - Se a instalação falhar parcialmente, os arquivos já instalados permanecem.
-   - A versão anterior NÃO é restaurada automaticamente.
+   - A versão anterior não é restaurada automaticamente.
    - Mesmo comportamento da instalação local, mantido aqui por consistência.
 
-3. **Sem polling em segundo plano para atualizações.**
+3. Sem polling em segundo plano para atualizações.
    - Notificações de "novo módulo disponível" e "atualização disponível" só aparecem quando
      o usuário abre a página do Catálogo.
    - Nenhum job agendado em background checando novos módulos.
    - Adequado para instância única/desktop; fases futuras podem adicionar polling no servidor.
 
-4. **Favoritos são somente locais (sem sincronização, sem avaliação).**
+4. Favoritos são somente locais (sem sincronização, sem avaliação).
    - Marcação pessoal de favorito ★; sem "4,5 estrelas de 100 pessoas".
    - Sem armazenamento em nuvem nem sincronização entre dispositivos (fase de Servidor Central trata disso).
 
@@ -306,9 +306,9 @@ techforge catalog build-index <source_dir> --output <catalog_dir>
 ### Publicando no Catálogo Oficial
 
 1. Contribua seu módulo para o [Tech.Forge.Modules](https://github.com/julianscunha/Tech.Forge.Modules)
-   — veja o [CONTRIBUTING.md](https://github.com/julianscunha/Tech.Forge.Modules/blob/main/CONTRIBUTING.md)
-   de lá pro passo a passo completo.
-2. Envie um PR com sua pasta `submissions/<id>/` (transitória — nunca em
+   (veja o [CONTRIBUTING.md](https://github.com/julianscunha/Tech.Forge.Modules/blob/main/CONTRIBUTING.md)
+   de lá pro passo a passo completo).
+2. Envie um PR com sua pasta `submissions/<id>/` (transitória, nunca em
    `modules/`, que é gerenciada só pela automação do repositório).
 3. O CI valida, e depois do merge constrói o `.mod` (aninhado em
    `modules/<id>/<id>-<versão>.mod`, preservando versões anteriores) e
@@ -327,10 +327,10 @@ techforge catalog build-index <source_dir> --output <catalog_dir>
 
 ## Notas de Arquitetura
 
-- **Agregador singleton:** instância de `CatalogAggregator` por plataforma (compartilhada entre requisições).
-- **Providers sem estado:** cada `RepositoryProvider` é stateless; todo estado (cache, rastreamento de disponibilidade) vive no agregador.
-- **Sessão de banco por requisição:** criação de notificação requer acesso ao DB; passada através de `_fetch_source()`.
-- **Sem hot-reload da lista de providers:** alterar a configuração de fonte só é refletido na próxima chamada de `list_all_available()` (não é retroativo).
+- Agregador singleton: instância de `CatalogAggregator` por plataforma (compartilhada entre requisições).
+- Providers sem estado: cada `RepositoryProvider` é stateless; todo estado (cache, rastreamento de disponibilidade) vive no agregador.
+- Sessão de banco por requisição: criação de notificação requer acesso ao DB; passada através de `_fetch_source()`.
+- Sem hot-reload da lista de providers: alterar a configuração de fonte só é refletido na próxima chamada de `list_all_available()` (não é retroativo).
 
 ---
 

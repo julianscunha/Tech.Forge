@@ -12,7 +12,7 @@ TechForge é uma plataforma corporativa modular para execução de ferramentas t
 
 ## Filosofia da Plataforma
 
-> **O módulo é o protagonista.** A plataforma ocupa o mínimo possível da interface — 95% da área útil é destinada aos módulos.
+> **O módulo é o protagonista.** A plataforma ocupa o mínimo possível da interface. 95% da área útil é destinada aos módulos.
 
 O Core é deliberadamente minimalista. Ele fornece:
 
@@ -22,7 +22,7 @@ O Core é deliberadamente minimalista. Ele fornece:
 - SDK oficial
 - Developer Center
 
-O Core **não contém** regras de negócio de nenhum módulo.
+O Core não contém regras de negócio de nenhum módulo.
 
 ## Como funciona
 

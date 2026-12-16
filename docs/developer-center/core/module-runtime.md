@@ -25,22 +25,22 @@ INVALID / INCOMPATIBLE                  DEGRADED / FAILED / STOPPED
 ```
 
 Um módulo pode estar administrativamente `INSTALLED` e, ao mesmo tempo,
-com Runtime State `FAILED` — significa que a ativação foi aceita, mas o
+com Runtime State `FAILED`. Isso significa que a ativação foi aceita, mas o
 hook `enable()` do módulo falhou. A ativação administrativa nunca é
-bloqueada por uma falha de runtime (Error Boundary backend — a falha de
+bloqueada por uma falha de runtime (Error Boundary backend: a falha de
 um módulo nunca derruba o Core nem a operação do usuário).
 
 ## Lifecycle hooks reais
 
 `ModuleContract` (SDK) já declarava `install/enable/disable/upgrade/
-health_check/uninstall` desde sempre — só `uninstall()` era de fato
+health_check/uninstall` desde sempre; só `uninstall()` era de fato
 chamado. O Module Runtime conecta os demais:
 
 | Hook | Quando roda | Efeito no Runtime State |
 |---|---|---|
 | `enable()` | Depois que `activate_module` já validou dependências | sucesso → `READY`; exceção → `FAILED` + `last_error` |
 | `disable()` | Depois que `deactivate_module` já validou dependentes | sempre → `STOPPED` (best-effort, falha não bloqueia) |
-| `health_check()` | Sob demanda, via `POST /runtime/modules/{id}/initialize` — sem cache | `is_healthy=True` → `READY`; `False` → `DEGRADED`; exceção → `FAILED` |
+| `health_check()` | Sob demanda, via `POST /runtime/modules/{id}/initialize`, sem cache | `is_healthy=True` → `READY`; `False` → `DEGRADED`; exceção → `FAILED` |
 
 Todos os três são **best-effort**: uma falha no hook do módulo nunca
 impede a transição administrativa em si.
@@ -49,7 +49,7 @@ impede a transição administrativa em si.
 
 `ModuleExecutionContext` (`app/module_runtime/context.py`) é a forma
 oficial (lado Core) de descrever a que recursos uma execução de módulo
-tem acesso — identidade, Service Registry, logger, caminhos, configuração
+tem acesso: identidade, Service Registry, logger, caminhos, configuração
 e um slot de cancelamento:
 
 ```python
@@ -61,9 +61,9 @@ ctx = ModuleExecutionContext.build("hello_world", module_registry)
 ```
 
 Não é injetado como parâmetro nos hooks do `ModuleContract` (assinatura
-fixa desde sempre) — é a estrutura que o Runtime usa internamente.
+fixa desde sempre). É a estrutura que o Runtime usa internamente.
 
-## Module SDK — sdk.services / sdk.runtime
+## Module SDK: sdk.services / sdk.runtime
 
 Um módulo acessa recursos do Core sempre pelo SDK, nunca importando
 `app.*` diretamente (mesma fronteira de `sdk.notifications`):
@@ -76,13 +76,13 @@ providers = sdk.services.find_capability("aws.cost.read")  # Service Registry
 state = sdk.runtime.state()  # {"state": "READY", "last_error": None, ...}
 ```
 
-Ambos são proxies finos, somente leitura, via HTTP local pro Core — nunca
+Ambos são proxies finos, somente leitura, via HTTP local pro Core. Nunca
 importam internals do Core (mesmo padrão de isolamento de `sdk.storage`/
 `sdk.settings`/`sdk.notifications`).
 
 ## ModuleExecutionResult, Cancellation, Progress (esqueleto)
 
-Envelope padronizado de resultado — só a forma, não o payload de negócio:
+Envelope padronizado de resultado: só a forma, não o payload de negócio:
 
 ```python
 from app.module_runtime.execution import ModuleExecutionResult
@@ -91,20 +91,20 @@ ModuleExecutionResult.success(data={"count": 3})
 ModuleExecutionResult.failure(errors=["timeout"])
 ```
 
-`CancellationToken` (sinalização cooperativa — o módulo decide quando
+`CancellationToken` (sinalização cooperativa: o módulo decide quando
 checar, o Runtime nunca mata a execução à força) e `ProgressReport`
 (`PREPARING/RUNNING/FINALIZING` + percentual 0-100) também existem como
-tipos testados, **sem um fluxo real de longa duração pra exercitar** —
-decisão deliberada: nenhum módulo hoje tem uma operação longa que
-justifique isso de verdade. Disponíveis para quando um módulo real
+tipos testados, **sem um fluxo real de longa duração pra exercitar**.
+Decisão deliberada: nenhum módulo hoje tem uma operação longa que
+justifique isso. Disponíveis para quando um módulo real
 precisar (ex: coleta AWS, health check VMware).
 
 ## Focus Mode
 
 Botão "Focus Mode" no workspace do módulo (`ModuleHost.tsx`) recolhe
-sidebar e topbar, maximizando a área do módulo — sem abrir nova aba, sem
+sidebar e topbar, maximizando a área do módulo, sem abrir nova aba, sem
 dependência de backend. Estado de sessão (`useFocusModeStore`, zustand,
-não persistido), escopado à rota `/modules/:id` — sair do módulo limpa o
+não persistido), escopado à rota `/modules/:id`. Sair do módulo limpa o
 estado automaticamente.
 
 ## API
@@ -133,7 +133,7 @@ techforge runtime initialize <id>
   qualquer função privada").
 - Recálculo automático de `BLOCKED`/Runtime State no boot para módulos
   cuja dependência ficou insatisfeita enquanto a plataforma estava
-  desligada — só é reavaliado numa tentativa explícita de `activate` ou
+  desligada; só é reavaliado numa tentativa explícita de `activate` ou
   `initialize`.
 - Containers, sandbox de segurança completo, execução distribuída, fila
   corporativa, multiusuário, autenticação, Marketplace remoto.

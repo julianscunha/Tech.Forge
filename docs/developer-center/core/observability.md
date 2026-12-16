@@ -9,13 +9,13 @@ order: 7
 # Observability & Diagnostics
 
 Consolida logs estruturados, métricas, eventos e diagnósticos do Core e
-dos módulos — troubleshooting sem depender de telemetria externa
+dos módulos, para diagnosticar problemas sem depender de telemetria externa
 (nenhuma coleta sai da máquina por padrão).
 
 ## Logging
 
 Todo módulo já recebe um logger próprio (`techforge.module.<id>`) via
-`ModuleExecutionContext.logger` — nunca usar `print()` como mecanismo
+`ModuleExecutionContext.logger`. Nunca usar `print()` como mecanismo
 operacional.
 
 ```python
@@ -27,9 +27,9 @@ def calculate(context, **kwargs):
 
 O mesmo registro sai por dois canais:
 
-- **Console** — formato humano (`timestamp [LEVEL] logger: mensagem`), o
+- **Console**: formato humano (`timestamp [LEVEL] logger: mensagem`), o
   que você vê em `techforge logs --backend`.
-- **Arquivo** — `logs/backend.jsonl`, uma linha JSON por registro,
+- **Arquivo**: `logs/backend.jsonl`, uma linha JSON por registro,
   parseável por qualquer ferramenta externa (`jq`, log viewers) sem
   depender de um formato proprietário:
 
@@ -40,7 +40,7 @@ O mesmo registro sai por dois canais:
 ### Log Context
 
 Campos de contexto (`module_id`, `execution_id`, etc.) são propagados
-automaticamente via `contextvars` — nenhum módulo precisa passar
+automaticamente via `contextvars`. Nenhum módulo precisa passar
 `extra=` manualmente. O Core já amarra isso ao redor de toda invocação
 de capacidade (`service_registry.invoker.invoke()`).
 
@@ -54,19 +54,18 @@ de capacidade (`service_registry.invoker.invoke()`).
 | `ERROR` | Operação falhou |
 | `CRITICAL` | Componente essencial comprometido |
 
-Nível mínimo configurável via `LOG_LEVEL`/`LOG_FILE_LEVEL` (`settings.py`)
-— podem divergir (ex: console em `WARNING`, arquivo em `DEBUG`).
+Nível mínimo configurável via `LOG_LEVEL`/`LOG_FILE_LEVEL` (`settings.py`). Eles podem divergir (ex: console em `WARNING`, arquivo em `DEBUG`).
 
 ### Dados sensíveis
 
 Nunca logar `password`, `api key`, `token`, `secret`, `private key`,
 `credential` em texto puro. Dois mecanismos de redação coexistem,
-instalados no Handler (não no Logger — registros propagados de loggers
+instalados no Handler (não no Logger, pois registros propagados de loggers
 filhos só passam pelos filtros do Handler):
 
-1. **Por valor conhecido** — qualquer valor já gravado via `context.secrets`
+1. **Por valor conhecido**: qualquer valor já gravado via `context.secrets`
    (SecretStore) é mascarado onde quer que apareça.
-2. **Por padrão de chave** — `password=...`, `"token": "..."` são
+2. **Por padrão de chave**: `password=...`, `"token": "..."` são
    mascarados mesmo que o valor nunca tenha sido registrado. Não depende
    da disciplina do desenvolvedor.
 
@@ -80,7 +79,7 @@ password=hunter2         → password=***REDACTED***
 `logs/backend.jsonl` rotaciona por tamanho (`LOG_MAX_BYTES`/`LOG_BACKUP_COUNT`,
 default 10MB × 5 arquivos). Retenção por nível é configurável
 (`LOG_RETENTION_DAYS`, default `DEBUG` 7d / `INFO`-`WARNING` 30d /
-`ERROR`-`CRITICAL` 90d) — aplicada de forma síncrona no startup.
+`ERROR`-`CRITICAL` 90d), aplicada de forma síncrona no startup.
 
 ## Metrics
 
@@ -97,14 +96,14 @@ with metric_emitter.timer("execution_duration"):
 
 Métricas hoje instrumentadas: `platform_startups`, `module_loads`,
 `module_executions`, `execution_duration`, `execution_failures`,
-`dependency_failures`, `runtime_errors`. Deliberadamente poucas — "não
+`dependency_failures`, `runtime_errors`. Deliberadamente poucas: "não
 medir tudo".
 
 ## Events
 
 Um `EventBus` in-process (`app/observability/events.py`) unifica os
 sistemas de evento que existiam espalhados (`RuntimeEvent`,
-`OperationLog`, `LoaderJournal`) — cada um continua sendo a fonte de
+`OperationLog`, `LoaderJournal`). Cada um continua sendo a fonte de
 leitura do próprio domínio, mas também publica no bus. Novos
 consumidores (Notifications, Diagnostics) assinam o bus em vez de
 inventar mais um buffer:
@@ -124,7 +123,7 @@ Um assinante que falha nunca derruba quem publicou.
 ## Diagnostics
 
 `SystemDiagnosticService` consolida Health + Storage + Runtime
-+ Module Health num snapshot único — sem endpoint `/ready` (não se
++ Module Health num snapshot único. Não há endpoint `/ready`, pois não se
 aplica a Desktop single-instância).
 
 ### Error Registry
@@ -139,7 +138,7 @@ ganha um **Diagnostic Code** estável, resolvido a partir da origem:
 | `TF-DEPENDENCY-001` | Dependência declarada inválida |
 | `TF-RUNTIME-001` | Componente de runtime parou de responder |
 
-Catálogo deliberadamente pequeno — só origens reais, não uma lista
+Catálogo deliberadamente pequeno: só origens reais, não uma lista
 extensa especulativa.
 
 ### Execution History
@@ -152,7 +151,7 @@ duration_seconds), com retenção configurável
 ### Execution tracing
 
 `execution_id` é gerado por chamada e amarrado ao Log Context durante
-toda a invocação (sucesso ou falha) — qualquer log emitido nesse
+toda a invocação (sucesso ou falha): qualquer log emitido nesse
 intervalo carrega a correlação automaticamente. `ModuleExecutionContext`
 tem seu próprio `runtime_id`, mantido como estava; `execution_id`
 é um campo novo e independente, não uma renomeação.
@@ -173,7 +172,7 @@ techforge diagnostics export --format zip    # Support Bundle
 ```
 
 O Support Bundle empacota snapshot + config da plataforma + registry de
-módulos + grafo de dependências + logs recentes — **nunca** inclui
+módulos + grafo de dependências + logs recentes. **Nunca** inclui
 segredos, credenciais, private keys ou dados de módulo (`data/`).
 
 ## API
@@ -203,7 +202,7 @@ techforge logs --backend --follow   # tail ao vivo
 ## Notifications integration
 
 Eventos verdadeiramente críticos (hoje: `runtime.degraded`) viram
-Notification — não cada log. Dedup por título dentro de uma janela de
+Notification, e não cada log. Dedup por título dentro de uma janela de
 15 minutos evita spam se um componente ficar oscilando.
 
 ## Fora de escopo

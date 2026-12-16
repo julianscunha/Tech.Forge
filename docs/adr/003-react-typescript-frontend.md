@@ -5,7 +5,7 @@ domain: [governanca-setup]
 tags: [architecture, adr]
 ---
 
-# ADR-003: React + TypeScript Frontend
+# ADR-003: React + TypeScript frontend
 
 **Status**: Accepted
 
@@ -28,19 +28,19 @@ dinamicamente (`import()`) pelo `ModuleHost`, dentro de um ErrorBoundary.
 - Tipagem estática (TypeScript) reduz classe inteira de bug em contratos
   de API consumidos pela UI (schemas Pydantic → tipos TS).
 - O contrato de módulo frontend (`render(container)`) é agnóstico à
-  tecnologia interna do módulo — um módulo pode usar Preact, vanilla JS,
+  tecnologia interna do módulo. Um módulo pode usar Preact, vanilla JS,
   ou até outro framework, desde que compile pra um `render()` válido.
-- ErrorBoundary garante que falha de um módulo não derruba a shell —
-  confirmado em runtime real.
+- ErrorBoundary garante que falha de um módulo não derruba a shell
+  (comportamento confirmado em runtime real).
 - Em contrapartida, o contrato de módulo frontend não dá tipagem
-  compartilhada automática entre Core e módulo — o módulo precisa aderir
+  compartilhada automática entre Core e módulo. O módulo precisa aderir
   ao contrato por convenção, não por compilador.
 
-## Alternatives Considered
+## Alternatives considered
 
 - **Iframe por módulo**: isola completamente, mas complica compartilhamento
-  de tema/autenticação/navegação com o shell — rejeitado pelo custo de UX.
+  de tema/autenticação/navegação com o shell. Rejeitado pelo custo de UX.
 - **Module Federation (Webpack)**: dá integração mais rica entre Core e
   módulo, mas exige alinhamento de versão de bundler entre Core e todos
-  os módulos — rejeitado por acoplar demais o ciclo de build de módulos
+  os módulos. Rejeitado por acoplar demais o ciclo de build de módulos
   de terceiros ao do Core.

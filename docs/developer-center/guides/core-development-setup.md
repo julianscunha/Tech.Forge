@@ -4,7 +4,7 @@ category: governanca-setup
 domain: [governanca-setup]
 ---
 
-# TechForge — Development Guide
+# TechForge: guia de desenvolvimento
 
 > Setup rápido de desenvolvimento do Core, multiplataforma. Guia completo
 > do Developer Center em `docs/developer-center/guides/development-guide.md`.
@@ -61,8 +61,8 @@ npm run lint       # eslint --max-warnings 0 (qualquer warning falha)
 
 ## Convenções
 
-- Configuração somente via `app/core/settings.py` / env vars (`config/.env`) — nunca hardcode.
+- Configuração somente via `app/core/settings.py` / env vars (`config/.env`). Nunca hardcode.
 - Rotas novas em `app/api/routes/`, schemas em `app/schemas/`, registradas no `api_router`.
 - Testes em `core/backend/tests/test_<escopo>.py`, estilo sync + `asyncio.run()` ou `TestClient`.
-- Commits: mensagem clara descrevendo a mudança, geralmente prefixada por um tipo curto (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`) — ver [`CONTRIBUTING.md`](../../../CONTRIBUTING.md).
-- Não antecipar funcionalidades condicionadas a decisões de produto ainda em aberto — ver [`docs/roadmap.md`](../../roadmap.md).
+- Commits: mensagem clara descrevendo a mudança, geralmente prefixada por um tipo curto (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`). Ver [`CONTRIBUTING.md`](../../../CONTRIBUTING.md).
+- Não antecipar funcionalidades condicionadas a decisões de produto ainda em aberto. Ver [`docs/roadmap.md`](../../roadmap.md).

@@ -25,7 +25,7 @@ O que você esperava que acontecesse.
 **Isto envolve um módulo específico?**
 Se sim, qual módulo e de onde ele veio (catálogo oficial, fonte custom,
 `.mod` importado manualmente)? Se o problema é só reproduzível com esse
-módulo, considere reportar também ao mantenedor dele — bugs de módulos de
+módulo, considere reportar também ao mantenedor dele. Bugs de módulos de
 terceiros não são responsabilidade do Core (ver `SECURITY.md`).
 
 **Logs / screenshots**

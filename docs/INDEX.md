@@ -4,7 +4,7 @@ category: governanca-setup
 domain: [governanca-setup]
 ---
 
-# Índice da Documentação — TechForge
+# Índice da documentação: TechForge
 
 > Organizado por audiência. Docs em português. Limitações conhecidas e
 > decisões conscientes de escopo: [`limitations.md`](limitations.md).
@@ -27,7 +27,7 @@ domain: [governanca-setup]
 | [manifest.example.yaml](manifest.example.yaml) | Exemplo comentado de manifest |
 | [guides/writing-docs](developer-center/guides/writing-docs.md) | Como escrever docs de módulos (padrão frontmatter) |
 | [guides/development-guide](developer-center/guides/development-guide.md) | Guia de desenvolvimento de módulos |
-| [guides/user-guide](developer-center/guides/user-guide.md) | Guia do usuário final — instalar, iniciar, usar, diagnosticar |
+| [guides/user-guide](developer-center/guides/user-guide.md) | Guia do usuário final: instalar, iniciar, usar, diagnosticar |
 | [guides/it-deployment-guide](developer-center/guides/it-deployment-guide.md) | Guia de TI: requisitos, paths, logs, backup, troubleshooting |
 | [guides/desktop-packaging](developer-center/guides/desktop-packaging.md) | Como gerar e depurar o build empacotado do backend (PyInstaller) |
 | [sdk/backend](developer-center/sdk/backend.md) | SDK backend (contrato, router, notificações) |

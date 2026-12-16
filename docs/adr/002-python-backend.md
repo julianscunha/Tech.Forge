@@ -5,14 +5,14 @@ domain: [governanca-setup]
 tags: [architecture, adr]
 ---
 
-# ADR-002: Python Backend (FastAPI + SQLAlchemy async)
+# ADR-002: Python backend (FastAPI + SQLAlchemy async)
 
 **Status**: Accepted
 
 ## Context
 
 O Core precisa de um backend que sirva API HTTP pra UI, execute código de
-módulo dinamicamente carregado, e persista estado — rodando tanto em modo
+módulo dinamicamente carregado, e persista estado, e precisa rodar tanto em modo
 Desktop empacotado (PyInstaller) quanto em desenvolvimento local, sem
 depender de infraestrutura externa (banco de dados gerenciado, containers).
 
@@ -30,16 +30,16 @@ ecossistema de módulos.
 - FastAPI dá tipagem de request/response (Pydantic) e docs automáticas
   (`api.yaml`/OpenAPI) de graça.
 - SQLite elimina a necessidade de instalar/gerenciar um servidor de banco
-  separado — essencial pro modo Desktop local-first.
+  separado. Isso é necessário pro modo Desktop local-first.
 - Em contrapartida, código de módulo malicioso/com bug roda no mesmo
   processo Python do Core (mitigado por module_trust/integrity, não por
-  isolamento de processo) — trade-off aceito conscientemente pelo
+  isolamento de processo). Esse trade-off foi aceito conscientemente pelo
   contexto atual (módulos internos, não marketplace público aberto).
-- SQLite tem limites conhecidos de concorrência de escrita — aceitável
+- SQLite tem limites conhecidos de concorrência de escrita, o que é aceitável
   pro perfil de uso single-user; migração pra PostgreSQL fica isolada em
   `app/db/` caso um cenário multi-usuário real apareça no futuro.
 
-## Alternatives Considered
+## Alternatives considered
 
 - **Node.js/TypeScript no backend** (unificando com o frontend): rejeitado
   porque o tipo de funcionalidade esperada dos módulos (scripts de

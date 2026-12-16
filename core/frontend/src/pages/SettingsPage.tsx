@@ -109,7 +109,7 @@ export function SettingsPage() {
       <Card icon={Clock} title="Fuso horário">
         <p className="text-xs text-[hsl(var(--text-muted))] mb-2">
           Usado para exibir datas e horas em Diagnostics e Notificações. Os
-          dados continuam armazenados em UTC — isso muda só a exibição.
+          dados continuam armazenados em UTC. Essa opção altera apenas a exibição.
         </p>
         <select
           value={timezone}

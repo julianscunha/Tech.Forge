@@ -4,7 +4,7 @@ category: fases
 domain: [fases, exemplos-faq]
 ---
 
-# TechForge — Exemplo 02
+# TechForge: Exemplo 02
 ## System Health Check
 
 > Segundo módulo de referência externo do TechForge.

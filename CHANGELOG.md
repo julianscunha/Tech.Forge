@@ -1,25 +1,25 @@
 # Changelog
 
-Todas as mudanças relevantes da plataforma Core do TechForge são documentadas aqui. Formato baseado em [Keep a Changelog](https://keepachangelog.com/) e [Semantic Versioning](https://semver.org/) — seções permitidas por versão: `Added`, `Changed`, `Fixed`, `Deprecated`, `Removed`, `Known Issues`.
+Todas as mudanças relevantes da plataforma Core do TechForge são documentadas aqui. Formato baseado em [Keep a Changelog](https://keepachangelog.com/) e [Semantic Versioning](https://semver.org/). Seções permitidas por versão: `Added`, `Changed`, `Fixed`, `Deprecated`, `Removed`, `Known Issues`.
 
-Este changelog cobre o **Core** apenas. Cada módulo mantém seu próprio `CHANGELOG.md` na raiz do módulo — não misturar releases de módulo com releases do Core. Padrão de processo de release documentado em [`docs/developer-center/core/quality-and-release.md`](docs/developer-center/core/quality-and-release.md).
+Este changelog cobre o Core apenas. Cada módulo mantém seu próprio `CHANGELOG.md` na raiz do módulo. Não misturar releases de módulo com releases do Core. Padrão de processo de release documentado em [`docs/developer-center/core/quality-and-release.md`](docs/developer-center/core/quality-and-release.md).
 
 ## [Unreleased]
 
 ### Fixed
-- **`sdk.database` vazava uma thread por chamada quando o caller usava `asyncio.run()` por chamada em vez de manter um loop vivo** (padrão comum em scripts/CLIs/testes de módulo) — `DatabaseSDK._get_lock()` trocava de conexão ao detectar mudança de event loop mas nunca fechava a antiga; sem `close()`, a thread dedicada do aiosqlite (não-daemon) ficava presa para sempre, podendo travar o processo do módulo silenciosamente. Bloqueava qualquer desenvolvedor de módulo da comunidade que seguisse esse padrão de uso perfeitamente razoável do SDK. Corrigido — a troca de loop agora fecha a conexão obsoleta antes de descartá-la.
-- `ModuleHost` não desenhava mais o grid genérico de metadata (Categoria/Vendor/Autor/Status) nem o bloco de teste "GET /ping" por cima da UI de todo módulo — tela mais limpa, sem placeholder de plataforma competindo com a interface do módulo.
+- **`sdk.database` vazava uma thread por chamada quando o caller usava `asyncio.run()` por chamada em vez de manter um loop vivo** (padrão comum em scripts/CLIs/testes de módulo): `DatabaseSDK._get_lock()` trocava de conexão ao detectar mudança de event loop mas nunca fechava a antiga; sem `close()`, a thread dedicada do aiosqlite (não-daemon) ficava presa para sempre, podendo travar o processo do módulo silenciosamente. Bloqueava qualquer desenvolvedor de módulo da comunidade que seguisse esse padrão de uso perfeitamente razoável do SDK. Corrigido: a troca de loop agora fecha a conexão obsoleta antes de descartá-la.
+- `ModuleHost` não desenhava mais o grid genérico de metadata (Categoria/Vendor/Autor/Status) nem o bloco de teste "GET /ping" por cima da UI de todo módulo. Tela mais limpa, sem placeholder de plataforma competindo com a interface do módulo.
 - Corrida intermitente em `test_phase2_notifications.py` (notificação de segurança agendada de forma fire-and-forget no startup podia materializar entre o `_clean()` do teste e a asserção).
 - CI sem `timeout-minutes` podia travar um job inteiro por até 6h em vez de falhar rápido (causa raiz era o bug do `sdk.database` acima).
 
 ## [1.1.0] - 2026-09-02
 
 ### Added
-- **Observability, Telemetry & Diagnostics** — logs estruturados (JSON-lines) com rotação/retenção configurável; redação automática de dados sensíveis por padrão de chave; métricas operacionais (execuções, falhas, dependências); Error Registry e Execution History persistidos com códigos de diagnóstico estáveis; correlação de falha entre erro, módulo, execução e dependências; página `/diagnostics` e Dashboard incrementado (uso de recursos, módulo mais pesado, eventos críticos recentes, cards reorganizáveis); export de relatório de diagnóstico e Support Bundle sanitizado (JSON/TXT/ZIP); `techforge diagnostics`/`techforge modules diagnostics`/`techforge logs --follow`.
-- **Desktop Runtime Resilience** — paths oficiais por SO (diretório de instalação vs. diretório de dados do usuário); `GET /ready` com erro de startup amigável no launcher; nova instância foca a janela existente em vez de só avisar; Safe Mode global (Core mínimo, nenhum módulo carregado); `techforge repair-check`; Developer Mode real (paths + reload de módulos); empacotamento do backend via PyInstaller onedir.
-- **Security, Integrity & Module Trust (Hardening)** — resource limits contra zip bomb na extração de pacotes; assinatura Ed25519 real; Publisher Registry real; `GET/POST /api/v1/security/*` + CLI de segurança; audit events de segurança via EventBus; secret lifecycle explícito com redação de authorization; SBOM mínimo (`GET /modules/{id}/sbom`); Security UI no Developer Center; aviso de Trust Level agora chega de fato ao usuário no install/update (antes era resolvido mas nunca notificado).
-- **`sdk.database`** — persistência real via SQLite (um arquivo isolado por módulo), substituindo o mock in-memory anterior (ver ADR-007).
-- **`techforge update`** — self-update do Core via `git pull` (deps + migrations + build do frontend), com checagem de versão contra a release mais recente do GitHub; mostra as release notes e avisa explicitamente que a plataforma será parada/reiniciada antes de pedir confirmação. Rodapé da Sidebar mostra a versão real da instalação e um badge discreto "Update disponível" quando há versão nova (`GET /system/update-check`).
+- **Observability, Telemetry & Diagnostics**: logs estruturados (JSON-lines) com rotação/retenção configurável; redação automática de dados sensíveis por padrão de chave; métricas operacionais (execuções, falhas, dependências); Error Registry e Execution History persistidos com códigos de diagnóstico estáveis; correlação de falha entre erro, módulo, execução e dependências; página `/diagnostics` e Dashboard incrementado (uso de recursos, módulo mais pesado, eventos críticos recentes, cards reorganizáveis); export de relatório de diagnóstico e Support Bundle sanitizado (JSON/TXT/ZIP); `techforge diagnostics`/`techforge modules diagnostics`/`techforge logs --follow`.
+- **Desktop Runtime Resilience**: paths oficiais por SO (diretório de instalação vs. diretório de dados do usuário); `GET /ready` com erro de startup amigável no launcher; nova instância foca a janela existente em vez de só avisar; Safe Mode global (Core mínimo, nenhum módulo carregado); `techforge repair-check`; Developer Mode real (paths + reload de módulos); empacotamento do backend via PyInstaller onedir.
+- **Security, Integrity & Module Trust (Hardening)**: resource limits contra zip bomb na extração de pacotes; assinatura Ed25519 real; Publisher Registry real; `GET/POST /api/v1/security/*` + CLI de segurança; audit events de segurança via EventBus; secret lifecycle explícito com redação de authorization; SBOM mínimo (`GET /modules/{id}/sbom`); Security UI no Developer Center; aviso de Trust Level agora chega de fato ao usuário no install/update (antes era resolvido mas nunca notificado).
+- **`sdk.database`**: persistência real via SQLite (um arquivo isolado por módulo), substituindo o mock in-memory anterior (ver ADR-007).
+- **`techforge update`**: self-update do Core via `git pull` (deps + migrations + build do frontend), com checagem de versão contra a release mais recente do GitHub; mostra as release notes e avisa explicitamente que a plataforma será parada/reiniciada antes de pedir confirmação. Rodapé da Sidebar mostra a versão real da instalação e um badge discreto "Update disponível" quando há versão nova (`GET /system/update-check`).
 - Endpoint de invocação entre módulos (`services.invoke`) + `techforge_sdk.services.invoke()`.
 - Abas de múltiplos módulos abertas simultaneamente (module tab strip).
 - Filtro por módulo na seção "Módulos Instalados" do Developer Center.
@@ -48,19 +48,19 @@ Este changelog cobre o **Core** apenas. Cada módulo mantém seu próprio `CHANG
 Primeira release estável do Core. Plataforma modular local-first completa: instalar, executar, configurar e documentar módulos plugáveis numa única aplicação Desktop leve.
 
 ### Added
-- **Core & Module System** — FastAPI + React/TS + SQLite; manifest declarativo (`manifest.yaml`) com validação de estrutura, versão e compatibilidade; carregamento dinâmico de módulos com navegação gerada por metadados.
-- **Marketplace & Package Manager** — ciclo completo instalar → ativar → desativar → atualizar → remover, com rollback automático em falha; empacotamento `.mod` (ZIP + checksum SHA-256).
-- **Developer Center & Documentation Engine** — indexação e busca de documentação, contratos de API tipados, checklist de completude de documentação, export de contexto para IA.
-- **Launcher & Runtime** — inicialização com um único comando (`techforge start/stop/status`), modo Desktop leve (sem processo Node separado), instância única, shutdown ordenado.
-- **Service Registry & Dependency Governance** — descoberta de serviços por contrato, invocação tipada entre módulos, grafo de dependências com detecção de ciclos.
-- **Module Runtime & Execution** — lifecycle hooks reais (`enable`/`disable`/`health_check`), contexto de execução isolado por módulo.
-- **Security, Integrity & Module Trust** — verificação de integridade por arquivo, registro de publishers, níveis de confiança.
-- **Marketplace Distribution** — catálogo multi-fonte (oficial + GitHub customizado), instalação remota, notificações de disponibilidade.
-- **Configuration & Persistence** — migrations versionadas (Alembic), configuração de módulo tipada e validada, cofre de segredos nativo do SO (`keyring`), armazenamento key-value isolado por módulo.
-- **Quality & Release Engineering** — suíte de testes por nível (unit/integration/contract/e2e/smoke), CI automatizado, relatório de prontidão de release (`techforge release-check`), verificação de qualidade por módulo (`techforge modules quality`).
+- **Core & Module System**: FastAPI + React/TS + SQLite; manifest declarativo (`manifest.yaml`) com validação de estrutura, versão e compatibilidade; carregamento dinâmico de módulos com navegação gerada por metadados.
+- **Marketplace & Package Manager**: ciclo completo instalar → ativar → desativar → atualizar → remover, com rollback automático em falha; empacotamento `.mod` (ZIP + checksum SHA-256).
+- **Developer Center & Documentation Engine**: indexação e busca de documentação, contratos de API tipados, checklist de completude de documentação, export de contexto para IA.
+- **Launcher & Runtime**: inicialização com um único comando (`techforge start/stop/status`), modo Desktop leve (sem processo Node separado), instância única, shutdown ordenado.
+- **Service Registry & Dependency Governance**: descoberta de serviços por contrato, invocação tipada entre módulos, grafo de dependências com detecção de ciclos.
+- **Module Runtime & Execution**: lifecycle hooks reais (`enable`/`disable`/`health_check`), contexto de execução isolado por módulo.
+- **Security, Integrity & Module Trust**: verificação de integridade por arquivo, registro de publishers, níveis de confiança.
+- **Marketplace Distribution**: catálogo multi-fonte (oficial + GitHub customizado), instalação remota, notificações de disponibilidade.
+- **Configuration & Persistence**: migrations versionadas (Alembic), configuração de módulo tipada e validada, cofre de segredos nativo do SO (`keyring`), armazenamento key-value isolado por módulo.
+- **Quality & Release Engineering**: suíte de testes por nível (unit/integration/contract/e2e/smoke), CI automatizado, relatório de prontidão de release (`techforge release-check`), verificação de qualidade por módulo (`techforge modules quality`).
 
 ### Known Issues
-- Configuração de módulo não suporta valores em lista/array — só tipos escalares (string/integer/float/boolean).
+- Configuração de módulo não suporta valores em lista/array: só tipos escalares (string/integer/float/boolean).
 - Cofre de segredos depende do backend nativo do sistema operacional (`keyring`); sem fallback definido para Linux sem sessão gráfica.
-- Sem suporte a múltiplos usuários simultâneos ou servidor central — a plataforma é single-user, otimizada para uso local em uma máquina.
+- Sem suporte a múltiplos usuários simultâneos ou servidor central. A plataforma é single-user, otimizada para uso local em uma máquina.
 - `hello_world` (módulo de referência) ainda distribui frontend como código-fonte não compilado; não afeta módulos reais publicados no catálogo.

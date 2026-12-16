@@ -5,7 +5,7 @@ domain: [sdk-desenvolvimento]
 tags: [guide, user-guide, phase-16, desktop]
 ---
 
-# Guia do Usuário — TechForge Desktop
+# Guia do usuário: TechForge Desktop
 
 Este guia cobre o uso do TechForge do ponto de vista de quem só quer usar
 a plataforma, sem precisar conhecer Python, Node ou terminal. Se você
@@ -15,8 +15,8 @@ precisa desenvolver ou depurar o Core, veja o
 
 ## Instalar
 
-Hoje não existe um instalador gráfico (`.msi`/`.exe` de instalação) —
-esse é um item ainda não implementado, registrado em
+Hoje não existe um instalador gráfico (`.msi`/`.exe` de instalação).
+Esse é um item ainda não implementado, registrado em
 [`docs/limitations.md`](../../limitations.md). Instalação atual:
 
 1. Obter o código-fonte (clone do repositório ou artefato de release).
@@ -24,7 +24,7 @@ esse é um item ainda não implementado, registrado em
    vez pra preparar o `.venv` e o build do frontend.
 
 Um build empacotado do backend (sem exigir Python instalado) pode ser
-gerado com `scripts/build-backend.ps1` — ver
+gerado com `scripts/build-backend.ps1`; ver
 [core/desktop-distribution](../core/desktop-distribution.md).
 
 ## Iniciar
@@ -40,7 +40,7 @@ a mesma janela/aba em vez de duplicar o processo.
 ## Usar o Dashboard
 
 O Dashboard mostra status da plataforma, módulos instalados/ativos,
-categorias e avisos. Não é o produto principal — os módulos são. Cards
+categorias e avisos. O foco da plataforma são os módulos. Cards
 podem ser reordenados (arrastar) e ocultados (engrenagem no canto).
 
 ## Abrir e instalar módulos
@@ -62,16 +62,16 @@ versão nova disponível na fonte configurada).
 
 - Página **Diagnostics**: erros recentes, execuções, uso de recursos.
 - Se a plataforma não iniciar: a mensagem de erro traz um "Diagnostic
-  Code" (ex. `TF-STARTUP-001`) — rode `techforge diagnostics` para mais
+  Code" (ex. `TF-STARTUP-001`). Rode `techforge diagnostics` para mais
   detalhes.
 - **Safe Mode** (`techforge safe-mode`): inicia só o Core, sem carregar
-  nenhum módulo — use se um módulo estiver impedindo o uso normal, para
+  nenhum módulo. Use se um módulo estiver impedindo o uso normal, para
   desativar ou remover o módulo problemático e reiniciar normal.
 
 ## Desinstalar
 
 Fluxo formal de desinstalação (com opção de manter/apagar dados) ainda
-não existe — item registrado como pendente em [`docs/limitations.md`](../../limitations.md). Por
+não existe. Item registrado como pendente em [`docs/limitations.md`](../../limitations.md). Por
 enquanto, remover a pasta local remove tudo (código e dados juntos, já
 que a separação instalação/dados só se aplica de fato num build
 empacotado e instalado via `platformdirs`).

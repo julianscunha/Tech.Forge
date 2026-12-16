@@ -99,7 +99,7 @@ export function LoaderJournalViewer({ result }: Props) {
       <div className="max-h-72 overflow-y-auto bg-[hsl(var(--bg))] p-2 space-y-0.5">
         {filtered.length === 0 ? (
           <p className="text-center py-6 text-[11px] text-[hsl(var(--text-subtle))] font-mono">
-            No {filter} events.
+            Nenhum evento neste filtro.
           </p>
         ) : (
           filtered.map((event, i) => <EventRow key={i} event={event} />)

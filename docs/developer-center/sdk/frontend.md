@@ -109,7 +109,7 @@ const columns = [
 <LoadingState message="Carregando dados…" />
 ```
 
-## moduleConfig — contrato obrigatório
+## moduleConfig: contrato obrigatório
 
 Todo módulo frontend deve exportar um `moduleConfig`:
 

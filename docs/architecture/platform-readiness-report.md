@@ -20,55 +20,55 @@ mapa de dependências, catálogo de contratos públicos, consolidação de
 registry/package/dependency/runtime, storage/configuração, documentação/
 AI Context/módulos de exemplo, UI/API/CLI, observability/security/fluxo
 Desktop real, performance/resiliência/política de deprecação. Nenhuma
-funcionalidade nova foi construída — o objetivo era consolidar o que já
-existe e tornar visível qualquer dívida técnica real, não escondê-la.
+funcionalidade nova foi construída. O objetivo era consolidar o que já
+existe e tornar visível qualquer dívida técnica real, sem escondê-la.
 
-**Veredito**: pronta pro escopo já decidido (Desktop, single-user, módulos
-internos) — ver seção "Status final" abaixo pros itens explicitamente não
+**Veredito**: pronta para o escopo já decidido (Desktop, single-user, módulos
+internos). Ver a seção "Status final" abaixo para os itens explicitamente não
 executados nesta rodada.
 
 ## Quality gates executados
 
 | Gate | Resultado | Evidência |
 |---|---|---|
-| Static (lint) | PASS | `npm run lint` (frontend) — zero warnings, `--max-warnings 0` |
-| Unit + Integration (backend) | PASS | `pytest tests -q` — 949 passed, 3 skipped. 2 falhas observadas numa execução da suíte completa passaram isoladamente (`test_unread_only_filter`, `test_snapshot_computes_failure_rate`) — flakiness de ordem entre testes, registrada como dívida técnica, não regressão de produto |
+| Static (lint) | PASS | `npm run lint` (frontend), zero warnings, `--max-warnings 0` |
+| Unit + Integration (backend) | PASS | `pytest tests -q` — 949 passed, 3 skipped. 2 falhas observadas numa execução da suíte completa passaram isoladamente (`test_unread_only_filter`, `test_snapshot_computes_failure_rate`); instabilidade de ordem entre testes, registrada como dívida técnica e não como regressão de produto |
 | Unit (CLI) | PASS | `pytest` em `cli/` — 130 passed |
 | Contract | PASS (via documentação) | `public-contracts.md` cataloga os 9 contratos públicos e confirma estabilidade; testes de contrato existentes (extração de exemplos de `api.yaml`) fazem parte da suíte backend acima |
-| Architecture | PASS (via documentação) | `core-inventory.md` + `dependency-map.md` — nenhum ciclo de import real, nenhum registry/resolver duplicado |
-| Security | PARCIAL | Nenhum scanner de dependência (`pip-audit`/`npm audit`) configurado em CI hoje — gap real, não um gate que já existia e falhou. Verificação de trust/integrity de módulo confirmada íntegra (ver `observability-security-desktop.md`), com uma lacuna de UX já registrada (aviso de trust não conectado, `technical-debt-registry.md` TD-005) |
+| Architecture | PASS (via documentação) | `core-inventory.md` + `dependency-map.md`: nenhum ciclo de import real, nenhum registry/resolver duplicado |
+| Security | PARCIAL | Nenhum scanner de dependência (`pip-audit`/`npm audit`) configurado em CI hoje. É um gap real, e não um gate que já existia e falhou. Verificação de trust/integrity de módulo confirmada íntegra (ver `observability-security-desktop.md`), com uma lacuna de UX já registrada (aviso de trust não conectado, `technical-debt-registry.md` TD-005) |
 | Doc compliance | PASS | `DocCompletenessChecker` já validado em fases anteriores; nenhuma contradição factual nova encontrada na varredura de `documentation-consolidation.md` |
 | Module validation | PASS | `hello_world`, `system_health_check`, `system_information_service` carregam e passam validação; gap de frontend do `hello_world` corrigido (`documentation-consolidation.md`) |
 | Build | PASS | `npm run build` (frontend) e `pytest`/build do backend sem erro |
 | Smoke / E2E crítico | PASS | Fluxo Desktop real testado ponta a ponta (`techforge start` → health check → asset de módulo servido → `techforge stop` limpo), ver `observability-security-desktop.md` |
 
-## Teste arquitetural — primeiro módulo real
+## Teste arquitetural: primeiro módulo real
 
 **Pergunta**: o módulo real planejado (sizing de capacidade, ex: Veeam
 M365) pode ser construído sem alterar Core internals?
 
 **Resposta: SIM**, com uma ressalva documentada. Um módulo desse tipo é um
-Application Module padrão: manifest com `configuration_fields` pros
-parâmetros de entrada, `ModuleExecutionContext.storage` (key-value) pra
-persistir cenários/resultados calculados, `entry_backend` pra lógica de
+Application Module padrão: manifest com `configuration_fields` para os
+parâmetros de entrada, `ModuleExecutionContext.storage` (key-value) para
+persistir cenários/resultados calculados, `entry_backend` para a lógica de
 cálculo em Python exposta via rota montada pelo Plugin Loader, e
-`entry_frontend` compilado (JS/ESM) pro formulário e apresentação de
-resultado — todos contratos já confirmados estáveis em
+`entry_frontend` compilado (JS/ESM) para o formulário e a apresentação de
+resultado: todos contratos já confirmados estáveis em
 `public-contracts.md` e exercitados de ponta a ponta no fluxo Desktop
 real.
 
 **Ressalva conhecida**: a configuração de módulo (`configuration_fields`)
 não tem um tipo nativo de lista/array (limitação documentada desde antes
 desta revisão). Um cálculo de sizing tipicamente precisa de uma lista
-variável de itens (ex: workloads, tenants). Isso não bloqueia o módulo —
+variável de itens (ex: workloads, tenants). Isso não bloqueia o módulo:
 a lista pode ser mantida na Module Storage (key-value) e editada via UI
-própria do módulo, em vez de um campo de config nativo — mas é um
+própria do módulo, em vez de um campo de config nativo. Ainda assim, é um
 workaround, não uma feature de primeira classe. Não corrigir o Core por
 antecipação; revisitar só se o módulo real expuser essa necessidade de
 forma concreta (mesmo racional já usado nas decisões de escopo
 anteriores).
 
-**Conclusão**: a plataforma não precisa de nenhuma alteração de Core pra
+**Conclusão**: a plataforma não precisa de nenhuma alteração de Core para
 receber esse módulo.
 
 ## Status final

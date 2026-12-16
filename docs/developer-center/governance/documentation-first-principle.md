@@ -10,11 +10,11 @@ order: 1
 
 > Nenhuma funcionalidade é considerada concluída sem documentação publicada.
 
-A documentação é parte integrante da funcionalidade — não um anexo opcional. Este princípio rege todos os componentes da plataforma: SDK Backend, SDK Frontend, Service Modules, Application Modules, APIs Públicas, Contratos, Templates, CLI e extensões do Marketplace.
+A documentação faz parte da funcionalidade. Este princípio rege todos os componentes da plataforma: SDK Backend, SDK Frontend, Service Modules, Application Modules, APIs Públicas, Contratos, Templates, CLI e extensões do Marketplace.
 
 ## Definition of Done (DoD)
 
-Toda funcionalidade precisa de **quatro** elementos para ser considerada pronta:
+Toda funcionalidade precisa de quatro elementos para ser considerada pronta:
 
 | Elemento | Descrição |
 |---|---|
@@ -45,7 +45,7 @@ docs/
     └── integration.md
 ```
 
-## Contrato — campos obrigatórios por export
+## Contrato: campos obrigatórios por export
 
 Cada item em `exports` do `api.yaml` deve declarar:
 
@@ -73,7 +73,7 @@ exports:
 | `parameters[].type` | sim (para cada parâmetro) |
 | `parameters[].required` | sim (para cada parâmetro) |
 | `returns` | sim |
-| `examples` | sim — pelo menos 1 |
+| `examples` | sim, pelo menos 1 |
 
 O `techforge validate-module` e o `DocCompletenessChecker` do backend verificam automaticamente cada um desses campos.
 
@@ -81,9 +81,9 @@ O `techforge validate-module` e o `DocCompletenessChecker` do backend verificam 
 
 | Arquivo | Propósito |
 |---|---|
-| `basic.md` | Uso mínimo — menor caminho possível até um resultado |
-| `advanced.md` | Uso completo — todos os parâmetros, cenários comparativos |
-| `integration.md` | Consumo por **outro módulo** — demonstra dependências entre serviços |
+| `basic.md` | Uso mínimo: menor caminho possível até um resultado |
+| `advanced.md` | Uso completo: todos os parâmetros, cenários comparativos |
+| `integration.md` | Consumo por **outro módulo**: demonstra dependências entre serviços |
 
 Cada exemplo segue a estrutura padronizada:
 
@@ -99,11 +99,11 @@ Cada exemplo segue a estrutura padronizada:
 
 Toda documentação deve:
 
-- Usar **Markdown puro**, sem dependência de renderizadores proprietários
+- Usar Markdown puro, sem dependência de renderizadores proprietários
 - Seguir a estrutura previsível: Objetivo → Entradas → Saídas → Exemplo → Observações
-- Conter **exemplos completos**, nunca pseudocódigo
-- Usar **terminologia consistente** com o restante da plataforma
-- Declarar **contratos explícitos** — nunca depender de comportamento implícito
+- Conter exemplos completos, nunca pseudocódigo
+- Usar terminologia consistente com o restante da plataforma
+- Declarar contratos explícitos: nunca depender de comportamento implícito
 
 Essas diretrizes garantem que tanto desenvolvedores humanos quanto modelos de IA consigam consumir a documentação sem ambiguidade.
 
@@ -144,7 +144,7 @@ Resposta:
 
 > Nenhuma funcionalidade poderá ser publicada no Marketplace sem atender aos requisitos de documentação definidos nesta seção.
 
-Esta regra será aplicada como gate de publicação em fases futuras do Marketplace. Por ora, o `DocCompletenessChecker` serve como ferramenta de auditoria — desenvolvedores devem rodar a verificação antes de empacotar (`techforge package-module`).
+Esta regra será aplicada como gate de publicação em fases futuras do Marketplace. Por ora, o `DocCompletenessChecker` serve como ferramenta de auditoria. Desenvolvedores devem rodar a verificação antes de empacotar (`techforge package-module`).
 
 ## Auto-documentação futura
 
@@ -155,4 +155,4 @@ A arquitetura está preparada para gerar documentação automaticamente a partir
 - **Tipagem** (type hints Python / TypeScript)
 - **Manifestos** (`manifest.yaml`)
 
-A documentação gerada automaticamente **complementa**, mas nunca substitui, a documentação escrita manualmente. O ponto de integração é `DocIndex.add()` — uma futura geração automática chamaria esse método da mesma forma que o `DocIndexer` faz hoje a partir de arquivos `.md`.
+A documentação gerada automaticamente complementa, mas nunca substitui, a documentação escrita manualmente. O ponto de integração é `DocIndex.add()`. Uma futura geração automática chamaria esse método da mesma forma que o `DocIndexer` faz hoje a partir de arquivos `.md`.

@@ -8,7 +8,7 @@ order: 4
 
 # Dependency Governance
 
-Governa relações declaradas entre módulos — resolução, validação de
+Governa relações declaradas entre módulos: resolução, validação de
 compatibilidade, detecção de conflitos e ciclos, e impacto no ciclo de vida
 (activate/deactivate/remove). Complementa o [[Service Registry]]:
 o Service Registry resolve *o que existe*; a Dependency Governance resolve
@@ -16,8 +16,8 @@ o Service Registry resolve *o que existe*; a Dependency Governance resolve
 
 ## Declarando uma dependência
 
-Campo novo `dependencies` no `manifest.yaml` — separado do `dependencies`
-de `docs/contracts/api.yaml` (que é outro conceito, já existente):
+Campo `dependencies` no `manifest.yaml`, separado do `dependencies`
+de `docs/contracts/api.yaml` (outro conceito, já existente):
 
 ```yaml
 dependencies:
@@ -32,17 +32,17 @@ dependencies:
     required: false
 ```
 
-- **`type: module`** — depende de um módulo específico pelo `id`.
-- **`type: capability`** — depende de *qualquer* serviço que forneça essa
+- **`type: module`**: depende de um módulo específico pelo `id`.
+- **`type: capability`**: depende de *qualquer* serviço que forneça essa
   capability (resolvido via [[Service Registry]], sem acoplar a um `module_id`).
-- **`version_range`** — sintaxe de `packaging.specifiers.SpecifierSet`
+- **`version_range`**: sintaxe de `packaging.specifiers.SpecifierSet`
   (mesma do PyPI: `>=1.0.0,<2.0.0`). Omitido = qualquer versão.
-- **`required`** — `true` bloqueia ativação se não satisfeito;
+- **`required`**: `true` bloqueia ativação se não satisfeito;
   `false` nunca bloqueia (resolve para `OPTIONAL_UNAVAILABLE` quando ausente).
 
-## Direção obrigatória: Service ✗→ Application
+## Direção obrigatória: Service não depende de Application
 
-Um Service Module **não pode** depender de um Application Module — só de
+Um Service Module **não pode** depender de um Application Module. Só pode depender de
 outro Service Module, ou de uma capability (que por definição só Service
 Modules provêm). Um Application Module pode depender de quantos Service
 Modules precisar. Violação é reportada como `INVALID_DEPENDENCY_DIRECTION`
@@ -58,7 +58,7 @@ em `techforge validate-module`.
 | `DISABLED` | Alvo instalado porém desativado. |
 | `CONFLICT` | Capability fornecida por mais de um serviço ativo, sem prioridade declarada. |
 | `CYCLIC` | Participa de um ciclo de dependências (A→B→...→A). |
-| `OPTIONAL_UNAVAILABLE` | Dependência opcional ausente/desativada — nunca bloqueia. |
+| `OPTIONAL_UNAVAILABLE` | Dependência opcional ausente ou desativada: nunca bloqueia. |
 
 ## Impacto no lifecycle
 

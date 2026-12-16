@@ -9,8 +9,8 @@ order: 3
 # Service Registry
 
 O Service Registry é o mecanismo central de descoberta e consumo de
-capacidades públicas fornecidas por Service Modules — permite que
-Application Modules localizem e invoquem serviços sem conhecer sua
+capacidades públicas fornecidas por Service Modules. Com ele, Application
+Modules localizam e invocam serviços sem conhecer sua
 implementação interna.
 
 ## Modelo
@@ -32,8 +32,8 @@ Application Module
 
 Uma capability é um identificador estável e hierárquico do que um serviço
 oferece (ex: `veeam.m365.calculate`, `aws.cost.read`). Declaradas dentro do
-próprio `docs/contracts/api.yaml` já validado pelo `APIYamlParser` — nenhum segundo
-lugar de metadados:
+próprio `docs/contracts/api.yaml` já validado pelo `APIYamlParser`. Não há segundo
+lugar para metadados:
 
 ```yaml
 service_id: veeam_m365
@@ -51,15 +51,15 @@ Module state (`INSTALLED`/`DISABLED`, ver [Module Registry](module-registry.md))
 | Status | Significado |
 |--------|-------------|
 | `REGISTERED` | Descoberto, ainda não avaliado como disponível |
-| `ACTIVE` | Módulo `INSTALLED` + contrato válido — pode ser invocado |
-| `DISABLED` | Módulo desativado — capacidades indisponíveis |
-| `FAILED` | Módulo `service` sem contrato válido — registrado, mas sem exports invocáveis |
+| `ACTIVE` | Módulo `INSTALLED` + contrato válido: pode ser invocado |
+| `DISABLED` | Módulo desativado: capacidades indisponíveis |
+| `FAILED` | Módulo `service` sem contrato válido: registrado, mas sem exports invocáveis |
 | `UNAVAILABLE` | Reservado para falha de disponibilidade sem ser desativação |
 | `REMOVED` | Não aparece mais no registry (módulo removido) |
 
 ## Persistência
 
-In-memory, reconstruível — mesmo padrão do
+In-memory e reconstruível, no mesmo padrão do
 [Module Registry](module-registry.md) (fonte única de verdade). Nenhuma
 tabela nova no banco. `service_registry.rebuild()` é chamado no boot e após
 qualquer mutação (`activate`/`deactivate`/`install`/`update`/`remove`).
@@ -82,7 +82,7 @@ service_registry.search("cost")                          # busca por keyword, to
 
 Com muitos módulos instalados, listar tudo não escala. `search()` casa a
 palavra-chave (case-insensitive, substring) contra `service_id`,
-`capabilities` e nome/descrição de cada export — **atravessa todas as
+`capabilities` e nome/descrição de cada export. A busca **atravessa todas as
 categorias de módulo**, porque filtrar por categoria não responde "essa
 capacidade já existe?" (a capacidade pode estar categorizada em qualquer
 lugar). Exposto via `GET /api/v1/services?q=<termo>` e
@@ -90,7 +90,7 @@ lugar). Exposto via `GET /api/v1/services?q=<termo>` e
 
 ## Invocação
 
-Chamada direta de função Python — sem round-trip HTTP interno, sem processo
+Chamada direta de função Python, sem round-trip HTTP interno nem processo
 extra:
 
 ```python
@@ -102,7 +102,7 @@ result = invoke("veeam_m365", "calculate_storage", users=500, mailbox_quota_gb=5
 `invoke()` resolve o serviço (status `ACTIVE` obrigatório), valida os
 argumentos contra o `ServiceExport.parameters` do contrato (obrigatórios,
 tipos básicos, sem argumento desconhecido) e importa dinamicamente
-`backend/main.py` do módulo — reconhece tanto função de nível de módulo
+`backend/main.py` do módulo e reconhece tanto função de nível de módulo
 (`hello_world.ping`) quanto método da instância `ModuleContract` exportada
 como `module` (`veeam_m365.calculate_storage`).
 
@@ -114,7 +114,7 @@ SERVICE_UNAVAILABLE · CONTRACT_VIOLATION · INVALID_ARGUMENTS ·
 SERVICE_EXECUTION_FAILED
 ```
 
-Uma falha da função invocada nunca vaza stack trace interno ao chamador —
+Uma falha da função invocada nunca vaza stack trace interno ao chamador:
 vira `ServiceExecutionFailedError`; o detalhe fica só no log do Core.
 
 ## Conflitos
@@ -135,7 +135,7 @@ GET /api/v1/services/capabilities                  → mapa capability → [serv
 GET /api/v1/services/capabilities/{capability}      → provedores de uma capability
 ```
 
-Somente consulta — nenhuma rota genérica de invocação pública.
+Somente consulta: nenhuma rota genérica de invocação pública.
 
 ## CLI
 
@@ -158,6 +158,6 @@ que estado estão.
 ## Pontos de extensão pendentes
 
 - Resolução de conflito além de "reportar" (política de precedência).
-- `ServiceContract.dependencies` já existe no modelo mas não é validado —
+- `ServiceContract.dependencies` já existe no modelo mas não é validado:
   Dependency Governance cobre esse ponto.
 - Múltiplas versões simultâneas de um mesmo serviço.

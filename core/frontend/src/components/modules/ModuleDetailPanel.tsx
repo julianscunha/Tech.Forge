@@ -120,9 +120,9 @@ export function ModuleDetailPanel({ module, developerMode, onClose }: Props) {
             const { summary, warnings } = describeTrust(trust)
             return (
               <>
-                <Section title="Trust & Integrity">
+                <Section title="Trust & integrity">
                   <div className="flex items-center justify-between gap-4">
-                    <span className="text-xs text-[hsl(var(--text-muted))]">Trust Level</span>
+                    <span className="text-xs text-[hsl(var(--text-muted))]">Trust level</span>
                     <TrustBadge level={trust.trust_level} />
                   </div>
                   <p className="text-xs text-[hsl(var(--text-muted))] leading-relaxed">
@@ -131,7 +131,7 @@ export function ModuleDetailPanel({ module, developerMode, onClose }: Props) {
                   {trust.publisher ? (
                     <>
                       <Field label="Publisher" value={trust.publisher.name} />
-                      <Field label="Publisher Trust Status" value={trust.publisher.trust_status} mono />
+                      <Field label="Publisher trust status" value={trust.publisher.trust_status} mono />
                     </>
                   ) : (
                     <Field label="Publisher" value="(não declarado)" />
@@ -139,7 +139,7 @@ export function ModuleDetailPanel({ module, developerMode, onClose }: Props) {
                 </Section>
 
                 {warnings.length > 0 && (
-                  <Section title="Security Warnings">
+                  <Section title="Security warnings">
                     {warnings.map((w, i) => (
                       <div key={i} className="flex items-start gap-2 text-xs text-[hsl(var(--danger))]">
                         <ShieldAlert size={12} className="flex-shrink-0 mt-0.5" />
@@ -214,13 +214,13 @@ export function ModuleDetailPanel({ module, developerMode, onClose }: Props) {
           {/* Developer Mode extras */}
           {developerMode && (
             <>
-              <Section title="Entry Points (Developer Mode)">
+              <Section title="Entry points (Developer Mode)">
                 <Field label="Backend"  value={module.entry_backend ?? '—'} mono />
                 <Field label="Frontend" value={module.entry_frontend ?? '—'} mono />
               </Section>
 
               {module.manifest_raw && (
-                <Section title="Manifesto Raw (Developer Mode)">
+                <Section title="Manifesto raw (Developer Mode)">
                   <div className="flex items-center gap-1.5 mb-2">
                     <Terminal size={11} className="text-[hsl(var(--accent-text))]" />
                     <span className="text-[11px] font-medium text-[hsl(var(--accent-text))]">manifest.yaml</span>

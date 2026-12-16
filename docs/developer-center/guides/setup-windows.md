@@ -4,7 +4,7 @@ category: governanca-setup
 domain: [governanca-setup]
 ---
 
-# TechForge — Guia de Setup (Windows)
+# TechForge: guia de setup (Windows)
 
 ## Pré-requisitos
 
@@ -16,7 +16,7 @@ domain: [governanca-setup]
 
 ---
 
-## Passo 1 — Preparar a estrutura
+## Passo 1: preparar a estrutura
 
 Extraia o ZIP para uma pasta de sua escolha.  
 Exemplo: `C:\TechForge\`
@@ -37,7 +37,7 @@ C:\TechForge\
 
 ---
 
-## Passo 2 — Backend (Python / FastAPI)
+## Passo 2: backend (Python / FastAPI)
 
 Abra o **PowerShell** ou **Prompt de Comando** como administrador.
 
@@ -76,14 +76,14 @@ INFO: Module scan complete: 2 installed, 0 invalid, 0 incompatible.
 INFO:     Application startup complete.
 ```
 
-> **Os erros `test_module` e `unknown` são normais** — são resíduos de
+> **Os erros `test_module` e `unknown` são normais.** São resíduos de
 > diretórios de teste criados durante o desenvolvimento. Podem ser ignorados.
 > Para eliminá-los, delete as pastas:
 > `modules\installed\test_module\` e `modules\installed\unknown\`
 
 ---
 
-## Passo 3 — Frontend (React / Vite)
+## Passo 3: frontend (React / Vite)
 
 Abra **outro terminal** (mantenha o backend rodando).
 
@@ -113,7 +113,7 @@ Abra http://localhost:5173 no navegador.
 
 ---
 
-## Passo 4 — Verificar que tudo funciona
+## Passo 4: verificar que tudo funciona
 
 1. Abra http://localhost:5173
 2. O Dashboard deve carregar e exibir:
@@ -206,7 +206,7 @@ GET / HTTP/1.1  404 Not Found
 GET /favicon.ico HTTP/1.1  404 Not Found
 ```
 
-Esses erros são **completamente normais** — o FastAPI não serve o frontend.
+Esses erros são completamente normais. O FastAPI não serve o frontend.
 O frontend é servido pelo Vite em `localhost:5173`.
 Acesse sempre pelo Vite, não diretamente pelo backend.
 

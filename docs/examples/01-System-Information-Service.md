@@ -4,7 +4,7 @@ category: fases
 domain: [fases, exemplos-faq]
 ---
 
-# TechForge — Exemplo 01
+# TechForge: Exemplo 01
 ## System Information Service
 
 > Primeiro módulo de referência externo do TechForge.

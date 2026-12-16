@@ -19,7 +19,7 @@ o problema seja triado e corrigido.
 SDK (`sdk/`).
 
 **Fora de escopo**: módulos de terceiros instalados via `.mod`. Cada
-módulo publicado é responsabilidade de quem o desenvolveu e assinou — o
+módulo publicado é responsabilidade de quem o desenvolveu e assinou. O
 Core verifica integridade (hash por arquivo) e assinatura (Ed25519) de um
 pacote, mas não audita o código de negócio dentro dele. Uma vulnerabilidade
 dentro da lógica de um módulo específico deve ser reportada ao mantenedor
@@ -28,7 +28,7 @@ desse módulo, não aqui.
 ## Tempo de resposta
 
 Este é um projeto mantido por uma pessoa, não uma equipe de segurança
-corporativa — não há SLA formal. Na prática, espere uma resposta inicial
+corporativa. Não há SLA formal. Na prática, espere uma resposta inicial
 em poucos dias. Vulnerabilidades confirmadas recebem prioridade sobre
 qualquer outro trabalho em andamento.
 
@@ -36,13 +36,13 @@ qualquer outro trabalho em andamento.
 
 - Pacotes de módulo (`.mod`) têm limite de recursos na extração (proteção
   contra zip bomb).
-- Integridade por-arquivo e assinatura Ed25519 (Module Trust) — ver
+- Integridade por-arquivo e assinatura Ed25519 (Module Trust): ver
   [`docs/adr/006-module-trust.md`](docs/adr/006-module-trust.md).
 - Segredos de módulo isolados via `keyring` do sistema operacional, nunca
   em texto plano no banco.
 
 Limitações conhecidas relacionadas a segurança (ex: aviso de confiança na
 instalação ainda não conectado à UI) estão documentadas em
-[`docs/limitations.md`](docs/limitations.md) — não são segredo, mas também
+[`docs/limitations.md`](docs/limitations.md). Não são segredo, mas também
 não deixam de ser candidatas legítimas a relatório se você achar um jeito
 concreto de explorá-las.

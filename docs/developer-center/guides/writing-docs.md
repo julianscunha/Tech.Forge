@@ -8,7 +8,7 @@ order: 2
 
 # Writing Documentation for TechForge Modules
 
-Escrever boa documentação permite que outros desenvolvedores — e IAs — entendam e usem seu módulo corretamente.
+Escrever boa documentação permite que outros desenvolvedores e IAs entendam e usem seu módulo corretamente.
 
 ## Estrutura esperada
 
@@ -110,7 +110,7 @@ result = await sdk.database.fetch_all("SELECT * FROM jobs")
 
 Para que Claude, ChatGPT ou Gemini consigam ajudar desenvolvedores a usar seu módulo:
 
-**1. Seja explícito sobre tipos**
+### 1. Seja explícito sobre tipos
 ```markdown
 # ruim
 Retorna o resultado do job.
@@ -122,7 +122,7 @@ Retorna `dict` com chaves:
 - `duration_ms` (int): tempo de execução em milissegundos
 ```
 
-**2. Inclua exemplos funcionais completos**
+### 2. Inclua exemplos funcionais completos
 ```python
 # Mostre imports, instanciação e uso em sequência
 from techforge_sdk import create_sdk
@@ -134,7 +134,7 @@ async def main():
     print(result)
 ```
 
-**3. Documente erros esperados**
+### 3. Documente erros esperados
 ```markdown
 ## Erros comuns
 
@@ -142,7 +142,7 @@ async def main():
 - `ConnectionError`: API externa indisponível — verifique `api_url` nas settings
 ```
 
-**4. Use frontmatter com tags**
+### 4. Use frontmatter com tags
 ```yaml
 ---
 title: Título claro e descritivo
@@ -151,7 +151,7 @@ tags: [backup, veeam, m365, sizing]
 ---
 ```
 
-**5. Evite ambiguidade em nomes de funções**
+### 5. Evite ambiguidade em nomes de funções
 ```markdown
 # ruim
 process()

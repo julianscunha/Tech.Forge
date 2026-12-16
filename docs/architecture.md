@@ -4,7 +4,7 @@ category: governanca-setup
 domain: [governanca-setup]
 ---
 
-# TechForge — Architecture
+# TechForge: Architecture
 
 > Documento de arquitetura viva do Core. Conteúdo detalhado por domínio
 > vive em `docs/INDEX.md` e `docs/developer-center/`.
@@ -12,7 +12,7 @@ domain: [governanca-setup]
 ## Visão geral
 
 TechForge é uma plataforma core (FastAPI + React/TS + SQLite) executada localmente,
-extensível por módulos. O Core não contém lógica de negócio — toda funcionalidade
+extensível por módulos. O Core não contém lógica de negócio: toda funcionalidade
 de domínio vive em módulos instalados em `modules/installed/`.
 
 ## Stack
@@ -21,7 +21,7 @@ de domínio vive em módulos instalados em `modules/installed/`.
 |---|---|
 | Backend | Python 3.11, FastAPI, SQLAlchemy 2 async (aiosqlite), pydantic-settings |
 | Frontend | React 18, TypeScript, Vite, Tailwind, Radix (shadcn-style), zustand |
-| Banco | SQLite (isolado em `app/db/` — migração futura p/ PostgreSQL sem espalhar dependências) |
+| Banco | SQLite (isolado em `app/db/`, com migração futura p/ PostgreSQL sem espalhar dependências) |
 | Distribuição | launcher desktop, CLI (`cli/techforge_cli`), SDK Python |
 
 ## Estrutura
@@ -46,46 +46,46 @@ launcher/  cli/  sdk/  config/  logs/
 
 ## Princípios
 
-- **Core mínimo**: estável, leve, sem domínios de negócio; extensão via hooks marcados no código ("PLUGIN LOADER HOOK") indicando pontos de extensão futuros.
-- **Modularidade**: manifest.yaml → validação → registro → navegação por metadados → montagem de routers.
-- **Configuração centralizada**: `app/core/settings.py`; nada de URLs/portas/caminhos hardcoded.
-- **Local First, Server Ready**: single-process hoje; sem decisões que impeçam servidor multiusuário no futuro.
+- Core mínimo: estável, leve, sem domínios de negócio. A extensão acontece por hooks marcados no código ("PLUGIN LOADER HOOK"), que indicam pontos de extensão futuros.
+- Modularidade: manifest.yaml → validação → registro → navegação por metadados → montagem de routers.
+- Configuração centralizada: `app/core/settings.py`; nada de URLs/portas/caminhos hardcoded.
+- Local First, Server Ready: single-process hoje, sem decisões que impeçam servidor multiusuário no futuro.
 
 ## Modos de Execução
 
 | Modo | Comando | Backend | Frontend |
 |---|---|---|---|
-| **Desktop** (default c/ build) | `techforge start` | uvicorn sem reload, `SERVE_STATIC_FRONTEND=true` | backend serve `core/frontend/dist` (SPA fallback) — nenhum processo node |
+| **Desktop** (default c/ build) | `techforge start` | uvicorn sem reload, `SERVE_STATIC_FRONTEND=true` | backend serve `core/frontend/dist` (SPA fallback), sem nenhum processo node |
 | **Dev** | `techforge dev` | uvicorn com reload | vite dev server (:5173) |
 
-Decisão documentada: o próprio backend serve os assets estáticos (menor nº
-de processos, menor consumo — diretriz "extremamente leve"). O launcher escolhe
+Decisão documentada: o próprio backend serve os assets estáticos (menor número
+de processos e menor consumo, conforme a diretriz "extremamente leve"). O launcher escolhe
 o modo automaticamente: desktop se `dist/index.html` existir; `--dev` força
 desenvolvimento. CLI: `techforge logs [--backend|--frontend|--launcher]`.
 
-## Fonte Única de Verdade — Registry de Módulos
+## Fonte única de verdade: registry de módulos
 
 Regra (2026-08-25, decisão do usuário): o registry in-memory
-(`app/module_engine/registry.py`, singleton `registry`) é a FONTE ÚNICA DE
-VERDADE sobre módulos em runtime. Toda leitura de estado parte dele.
+(`app/module_engine/registry.py`, singleton `registry`) é a fonte única de
+verdade sobre módulos em runtime. Toda leitura de estado parte dele.
 
 Hierarquia:
-1. `modules/installed/` — verdade física (disco)
+1. `modules/installed/`: verdade física (disco)
 2. `ModuleLoader.scan_installed()` → popula o registry in-memory
-3. `registry` in-memory — fonte de leitura para TODAS as APIs e UI
+3. `registry` in-memory: fonte de leitura para TODAS as APIs e UI
 4. `sync_registry_to_db()` espelha para a tabela `modules` APENAS para
-   contadores do Dashboard e persistência — nunca fonte primária de listagem
+   contadores do Dashboard e persistência, nunca fonte primária de listagem
 
 Regras:
 - APIs de listagem (`/registry/modules`, `/marketplace/installed`, `/health`,
   navegação) leem do registry in-memory global.
 - `PackageManager.list_installed()/list_available()` NÃO cria registries
-  locais paralelos — usa `_read_registry` (global; isolado apenas em testes).
+  locais paralelos; usa `_read_registry` (global; isolado apenas em testes).
 - Módulos INVALID/INCOMPATIBLE ficam no registry com status próprio; a UI
   decide como exibir. Não filtrar na fonte.
 - Após qualquer mutação: `scan_installed()` + `sync_registry_to_db()`.
 
-## Module Lifecycle — Activate / Deactivate
+## Ciclo de vida do módulo: activate e deactivate
 
 Semântica (diretriz do produto): **desativar = poupar recursos**.
 
@@ -94,10 +94,10 @@ INSTALLED ⇄ DISABLED   (activate / deactivate)
 DISABLED  → REMOVED    (remove — ação explícita)
 ```
 
-- **Deactivate**: flag em `<module>/data/state.json` + `is_enabled=false` no DB.
+- Deactivate: flag em `<module>/data/state.json` + `is_enabled=false` no DB.
   O Loader não monta entry_backend de DISABLED no boot; NavigationBuilder os
   exclui da navegação. Arquivos e metadados preservados.
-- **Activate**: limpa a flag, restaura INSTALLED e faz hot-mount das rotas.
+- Activate: limpa a flag, restaura INSTALLED e faz hot-mount das rotas.
 - Cada transição registra operation_log + notificação (Notification Foundation).
 - Guard de instalação: ID já registrado como INVALID/INCOMPATIBLE é rejeitado.
 - Limitação conhecida: desativação não descarrega módulo já montado em runtime
@@ -106,7 +106,7 @@ DISABLED  → REMOVED    (remove — ação explícita)
 APIs: `POST /api/v1/marketplace/activate/{id}` · `/deactivate/{id}`
 CLI: `techforge modules activate|deactivate|remove <id>`
 
-## Module Frontend Contract
+## Contrato de frontend do módulo
 
 `entry_frontend` aponta para um módulo JS (ESM) **compilado**, servido via
 `GET /api/v1/modules/{id}/assets/{path}`. Contrato micro-frontend:
@@ -119,12 +119,12 @@ export default {
 ```
 
 O host (`ModuleHost.tsx`) importa dinamicamente e chama `render(el)` dentro de
-um ErrorBoundary — falha do módulo nunca derruba o Core.
+um ErrorBoundary. Falha do módulo nunca derruba o Core.
 Extensões servidas: whitelist (.js/.css/.svg/.png/...); path traversal bloqueado.
 
-## Notification Foundation
+## Fundação de notificações
 
-Notificações são **dado legítimo do Core** (data ownership) — nunca dados
+Notificações são **dado legítimo do Core** (data ownership), nunca dados
 de negócio de módulos. APIs:
 
 ```text

@@ -112,9 +112,6 @@ export function PackageDetailPanel({ pkg, onClose }: Props) {
                 </span>
               </div>
             </div>
-            <p className="text-[11px] text-[hsl(var(--text-subtle))] mt-2 italic">
-              Assinatura digital disponível na Fase 5.
-            </p>
           </Section>
 
           {/* Links */}

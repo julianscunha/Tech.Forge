@@ -190,7 +190,7 @@ function HealthStrip({
       {status.safe_mode && (
         <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[hsl(var(--warning)/0.12)] text-[hsl(var(--warning))]">
           <ShieldAlert size={13} />
-          Safe Mode — nenhum módulo carregado
+          Safe Mode: nenhum módulo carregado
         </span>
       )}
       <p className="text-xs text-[hsl(var(--text-muted))] sm:ml-auto tabular-nums">

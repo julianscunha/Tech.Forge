@@ -112,7 +112,7 @@ function ExportCard({ exp }: { exp: ServiceContract['exports'][0] }) {
           {exp.name}
         </code>
         <span className="text-xs text-[hsl(var(--text-muted))] truncate flex-1">
-          — {exp.description}
+          {exp.description}
         </span>
         {exp.returns && (
           <span className="flex items-center gap-1 text-[11px] font-mono text-[hsl(var(--text-subtle))] flex-shrink-0">

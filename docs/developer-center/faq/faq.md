@@ -63,8 +63,8 @@ Sim. O SDK Frontend (`@techforge/sdk`) oferece componentes React, tokens de desi
 ## Marketplace e Packaging
 
 **Como distribuo meu módulo?**
-1. `techforge validate-module .` — garanta que está válido
-2. `techforge package-module .` — gera `<id>-<version>.mod`
+1. `techforge validate-module .`: garanta que está válido
+2. `techforge package-module .`: gera `<id>-<version>.mod`
 3. Distribua o arquivo `.mod`
 
 **Como atualizo um módulo instalado?**

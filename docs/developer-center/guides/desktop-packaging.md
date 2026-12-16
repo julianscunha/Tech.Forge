@@ -18,7 +18,7 @@ e [core/launcher](../core/launcher.md) (ciclo de vida do processo).
 ```
 
 Requer o `.venv` do backend já criado (`core/backend/.venv`). Instala
-PyInstaller ad-hoc nesse venv (não é dependência do projeto — só do
+PyInstaller ad-hoc nesse venv (não é dependência do projeto; só do
 processo de build) e gera:
 
 ```
@@ -37,7 +37,7 @@ curl http://127.0.0.1:8000/api/v1/platform/ready
 ```
 
 Testes automatizados com mocks (`monkeypatch`) não pegam boa parte dos
-bugs de empacotamento — três apareceram só rodando o `.exe` de verdade
+bugs de empacotamento: três apareceram só rodando o `.exe` de verdade
 (import-by-string do uvicorn, `__file__` sem sentido dentro do
 bundle, diretórios de dados nunca criados). Sempre validar com o
 executável real antes de considerar um build pronto.
@@ -55,5 +55,5 @@ executável real antes de considerar um build pronto.
 ## Escopo atual
 
 Só o executável do backend, sem instalador Windows GUI (Inno
-Setup/MSI) — packaging validation em clean machine real fica
-pendente até existir um instalador de fato. Ver [`docs/limitations.md`](../../limitations.md).
+Setup/MSI). A validação do empacotamento em máquina limpa real fica
+pendente até existir um instalador. Ver [`docs/limitations.md`](../../limitations.md).

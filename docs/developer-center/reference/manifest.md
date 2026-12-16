@@ -57,7 +57,7 @@ checksum:
 | `author` | string | Nome do desenvolvedor. |
 | `description` | string | Descrição de uma linha. |
 | `entry_backend` | path | Caminho para `backend/main.py`. |
-| `entry_frontend` | path | Caminho para o JS compilado (ESM), ex. `frontend/index.js`. **Não** um `.tsx`/`.ts` cru — o Core só serve/importa `.js`/`.mjs` (`ModuleHost` rejeita silenciosamente qualquer outra extensão). |
+| `entry_frontend` | path | Caminho para o JS compilado (ESM), ex. `frontend/index.js`. Não use `.tsx`/`.ts` cru: o Core só serve/importa `.js`/`.mjs` (`ModuleHost` rejeita silenciosamente qualquer outra extensão). |
 | `icon` | string | Nome do ícone lucide-react em **kebab-case**. Ex: `shield-check`. |
 | `order` | int | Posição na Sidebar dentro do grupo category/vendor. Menor = primeiro. |
 
@@ -68,17 +68,17 @@ checksum:
 | `color` | string | Cor de destaque. Valores: `blue`, `green`, `red`, `yellow`, `orange`, `purple`, `pink`, `cyan`, `teal`, `indigo`, `gray`. |
 | `platform_min_version` | string | Versão mínima da plataforma. Default: `0.0.0`. |
 | `platform_max_version` | string | Versão máxima da plataforma. Default: `999.999.999`. |
-| `module_type` | string | `application` (padrão) ou `service`. Módulos `service` exigem contrato completo e os 3 tiers de exemplo — ver [Documentation First Principle](/developer-center/governance/documentation-first-principle). |
+| `module_type` | string | `application` (padrão) ou `service`. Módulos `service` exigem contrato completo e os 3 tiers de exemplo. Ver [Documentation First Principle](/developer-center/governance/documentation-first-principle). |
 | `channel` | string | Canal de pre-release: `stable` (padrão), `beta` ou `development`. |
 | `homepage` | URL | Site do módulo. |
 | `documentation` | URL | Documentação externa. |
 | `documentation.version` | string | Versão semver da documentação do módulo (bloco `documentation: {version, applies_to}` em vez de URL simples). |
 | `documentation.applies_to` | mapping | Faixa de compatibilidade da documentação, ex. `techforge: ">=1.0.0,<2.0.0"`. |
-| `dependencies` | list | Dependências de outros módulos instalados — ver Dependency Governance. |
+| `dependencies` | list | Dependências de outros módulos instalados. Ver Dependency Governance. |
 | `configuration.fields` | list | Campos de configuração expostos na UI do módulo (`id`, `type`: `string`\|`integer`\|`float`\|`boolean`, `default`). |
 | `source_type` | string | Origem do módulo: `local` (padrão), `catalog` ou `development`. Preenchido pelo Core, normalmente não editado à mão. |
 | `source_location` | string | Localização de origem quando `source_type` não é `local`. Preenchido pelo Core. |
-| `signature` | string | Assinatura digital do publisher. **Ainda não implementada** — nenhum caminho de produção (`package-module`, install, publish) a preenche hoje; ver [Package Manager — Internals](../core/package-manager-internals.md#3-formato-do-arquivo-mod). |
+| `signature` | string | Assinatura digital do publisher. Ainda não implementada. Nenhum caminho de produção (`package-module`, install, publish) a preenche hoje; ver [Package Manager — Internals](../core/package-manager-internals.md#3-formato-do-arquivo-mod). |
 | `checksum` | string | Checksum SHA-256 do `.mod`, preenchido automaticamente por `techforge package-module`. |
 
 ## Ícones disponíveis

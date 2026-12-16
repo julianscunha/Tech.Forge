@@ -33,7 +33,7 @@ de configuração (portas, paths).
 
 `GET /api/v1/platform/ready` é distinto de `/health`: só fica 200
 depois que `RuntimeState.READY` é atingido (DB + Module Loader + Service
-Registry completos) — `/health` só confirma que o processo responde.
+Registry completos). `/health` só confirma que o processo responde.
 
 ## Comandos
 
@@ -43,7 +43,7 @@ Registry completos) — `/health` só confirma que o processo responde.
 | `techforge stop` | Encerramento coordenado (frontend → backend) |
 | `techforge status` | Estado de Launcher/Backend/Frontend/Database/Runtime |
 | `techforge dev` | Modo desenvolvimento: backend com reload + vite dev server |
-| `techforge safe-mode` | Core mínimo — nenhum módulo é carregado |
+| `techforge safe-mode` | Core mínimo: nenhum módulo é carregado |
 | `techforge repair-check` | Verifica integridade dos arquivos do Core |
 | `techforge diagnostics` | Diagnóstico técnico |
 
@@ -61,7 +61,7 @@ e ignorados.
 
 `techforge safe-mode` seta `TECHFORGE_SAFE_MODE=true` só no processo do
 backend spawnado. O Plugin Loader (`app/module_engine/plugin_loader.py`)
-pula a montagem de `entry_backend` de **todos** os módulos — o registry
+pula a montagem de `entry_backend` de **todos** os módulos. O registry
 continua populado normalmente (Dashboard/Diagnostics mostram os módulos
 como instalados, sem rota própria respondendo), permitindo desativar ou
 remover um módulo problemático e reiniciar normal. É global, não
@@ -70,7 +70,7 @@ seletivo: não há tentativa de "adivinhar" qual módulo é o culpado.
 ## Erros de startup
 
 Falha de `/ready` (timeout) ou do frontend nunca mostra `Connection
-refused` ou stack trace ao usuário — sempre uma mensagem curta + um
+refused` ou stack trace ao usuário. Sempre há uma mensagem curta e um
 Diagnostic Code (`TF-STARTUP-001` backend, `TF-STARTUP-002` frontend,
 catálogo em `app/observability/diagnostic_codes.py`) + a ação recomendada
 (`techforge diagnostics`). Detalhe técnico completo vai só para
@@ -79,7 +79,7 @@ catálogo em `app/observability/diagnostic_codes.py`) + a ação recomendada
 ## Encerramento
 
 Ordem obrigatória: Frontend → Backend → Launcher. Somente PIDs registrados
-pelo próprio Launcher são terminados — nenhum processo python/node genérico
+pelo próprio Launcher são terminados. Nenhum processo python/node genérico
 do sistema é afetado.
 
 ## Logs
@@ -94,7 +94,7 @@ ao usuário; detalhe técnico fica apenas no log.
   separadamente quando quiser hot reload granular, ou `techforge dev`.
 - **Produção/local:** apenas `techforge start`.
 - Empacotamento do backend (`scripts/build-backend.ps1`, PyInstaller
-  `--onedir`) — ver [core/desktop-distribution](desktop-distribution.md).
+  `--onedir`). Ver [core/desktop-distribution](desktop-distribution.md).
   Instalador Windows GUI (Inno Setup/MSI) ainda não existe.
 
 ## Portabilidade
