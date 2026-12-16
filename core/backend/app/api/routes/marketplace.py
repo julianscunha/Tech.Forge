@@ -25,6 +25,9 @@ from app.package_manager import (
     package_manager,
 )
 from app.package_manager.models import PackageInfo
+from app.module_engine.registry import registry
+from app.module_trust.service import list_all_module_trust
+from app.module_trust.trust import TrustLevel
 
 logger = logging.getLogger("techforge.marketplace.api")
 router = APIRouter(prefix="/marketplace", tags=["marketplace"])
@@ -123,28 +126,35 @@ class OperationLogRead(BaseModel):
 
 # ── Listing endpoints ─────────────────────────────────────────────────────────
 
-@router.get("/installed", response_model=list[PackageInfoRead])
-async def list_installed():
-    """Return all currently installed modules with their runtime metadata."""
-    packages = await package_manager.list_installed()
+async def _with_resolved_trust(packages: list[PackageInfo], db: AsyncSession) -> list[PackageInfoRead]:
+    """PackageInfo nasce UNVERIFIED; para o que está instalado, usa o mesmo cálculo de
+    GET /modules/trust (integridade + publisher), senão as duas telas discordam."""
+    trust = {r.module_id: r.trust_level for r in await list_all_module_trust(registry, db)}
+    for p in packages:
+        if p.module_id in trust:
+            p.trust_level = TrustLevel(trust[p.module_id])
     return [PackageInfoRead.from_info(p) for p in packages]
 
 
+@router.get("/installed", response_model=list[PackageInfoRead])
+async def list_installed(db: AsyncSession = Depends(get_db)):
+    """Return all currently installed modules with their runtime metadata."""
+    return await _with_resolved_trust(await package_manager.list_installed(), db)
+
+
 @router.get("/available", response_model=list[PackageInfoRead])
-async def list_available():
+async def list_available(db: AsyncSession = Depends(get_db)):
     """
     Return all packages available in modules/repository/.
     Each entry is annotated with is_installed and has_update.
     """
-    packages = await package_manager.list_available()
-    return [PackageInfoRead.from_info(p) for p in packages]
+    return await _with_resolved_trust(await package_manager.list_available(), db)
 
 
 @router.get("/updates", response_model=list[PackageInfoRead])
-async def list_updates():
+async def list_updates(db: AsyncSession = Depends(get_db)):
     """Return installed modules that have a newer version in repository/."""
-    packages = await package_manager.list_updates()
-    return [PackageInfoRead.from_info(p) for p in packages]
+    return await _with_resolved_trust(await package_manager.list_updates(), db)
 
 
 # ── Install ───────────────────────────────────────────────────────────────────

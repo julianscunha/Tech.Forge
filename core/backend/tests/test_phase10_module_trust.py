@@ -1024,6 +1024,22 @@ class TestListModulesTrust:
             assert isinstance(resp.json(), list)
 
 
+class TestMarketplaceInstalledTrust:
+
+    def test_marketplace_installed_trust_matches_modules_trust(self):
+        """Regressao — /marketplace/installed devolvia sempre UNVERIFIED (default do
+        PackageInfo) enquanto /modules/trust resolvia o nivel real."""
+        from fastapi.testclient import TestClient
+        from app.main import app
+        with TestClient(app) as client:
+            resolved = {m["module_id"]: m["trust_level"] for m in client.get("/api/v1/modules/trust").json()}
+            installed = {p["module_id"]: p["trust_level"] for p in client.get("/api/v1/marketplace/installed").json()}
+            assert resolved
+            for module_id, level in installed.items():
+                if module_id in resolved:
+                    assert level == resolved[module_id]
+
+
 class TestModuleTrustRoute:
 
     def test_get_trust_unknown_module_404(self):
