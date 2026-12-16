@@ -63,7 +63,7 @@ export function DashboardPage() {
         <div>
           <h1 className="text-lg font-semibold text-[hsl(var(--text))] tracking-tight flex items-center gap-2">
             <LayoutDashboard size={17} className="text-[hsl(var(--accent-text))]" />
-            Dashboard
+            Painel
           </h1>
           <p className="text-sm text-[hsl(var(--text-muted))] mt-0.5">
             Estado atual da plataforma

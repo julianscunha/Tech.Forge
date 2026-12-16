@@ -202,7 +202,7 @@ export function MarketplacePage() {
           <div>
             <h1 className="text-lg font-semibold text-[hsl(var(--text))] tracking-tight flex items-center gap-2">
               <Store size={17} className="text-[hsl(var(--accent-text))]" />
-              Marketplace
+              Loja de módulos
             </h1>
             <p className="text-sm text-[hsl(var(--text-muted))] mt-0.5">
               Gerencie os módulos da plataforma

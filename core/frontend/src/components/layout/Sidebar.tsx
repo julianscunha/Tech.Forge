@@ -202,14 +202,14 @@ export function Sidebar() {
     .filter(c => c.modules.length > 0)
 
   const CORE_ITEMS: StaticItem[] = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, path: '/' },
+    { id: 'dashboard', label: 'Painel', icon: LayoutDashboard, path: '/' },
     { id: 'modules',   label: 'Módulos',   icon: Boxes,           path: '/modules' },
-    { id: 'dev-center', label: 'Developer Center', icon: BookOpen,   path: '/developer-center' },
+    { id: 'dev-center', label: 'Desenvolvedor', icon: BookOpen,   path: '/developer-center' },
   ]
 
   const PLATFORM_ITEMS: StaticItem[] = [
-    { id: 'marketplace',  label: 'Marketplace',   icon: Store,    path: '/marketplace' },
-    { id: 'diagnostics',  label: 'Diagnostics',   icon: Activity, path: '/diagnostics' },
+    { id: 'marketplace',  label: 'Loja de módulos',   icon: Store,    path: '/marketplace' },
+    { id: 'diagnostics',  label: 'Diagnóstico',   icon: Activity, path: '/diagnostics' },
     { id: 'settings',     label: 'Configurações', icon: Settings, path: '/settings'   },
   ]
 

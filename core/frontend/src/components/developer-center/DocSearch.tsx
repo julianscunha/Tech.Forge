@@ -13,7 +13,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   'service-module': 'Service Module',
   examples:       'Exemplos',
   'manifest-reference': 'Manifest',
-  marketplace:    'Marketplace',
+  marketplace:    'Loja de módulos',
   faq:            'FAQ',
   module:         'Módulo',
   'module-example': 'Exemplo de Módulo',

@@ -12,7 +12,7 @@ export const CORE_NAV: NavSection[] = [
   {
     id: 'core',
     items: [
-      { id: 'dashboard', label: 'Dashboard', icon: 'LayoutDashboard', path: '/' },
+      { id: 'dashboard', label: 'Painel', icon: 'LayoutDashboard', path: '/' },
       { id: 'modules',   label: 'Módulos',   icon: 'Boxes',           path: '/modules' },
     ],
   },
@@ -20,7 +20,7 @@ export const CORE_NAV: NavSection[] = [
     id: 'platform',
     label: 'Plataforma',
     items: [
-      { id: 'marketplace', label: 'Marketplace',  icon: 'Store',    path: '/marketplace' },
+      { id: 'marketplace', label: 'Loja de módulos',  icon: 'Store',    path: '/marketplace' },
       { id: 'settings',    label: 'Configurações', icon: 'Settings', path: '/settings' },
     ],
   },

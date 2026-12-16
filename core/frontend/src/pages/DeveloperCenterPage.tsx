@@ -194,7 +194,7 @@ export function DeveloperCenterPage() {
         <div className="px-4 py-3 border-b border-[hsl(var(--border-subtle))]">
           <div className="flex items-center gap-2 mb-2">
             <BookOpen size={14} className="text-[hsl(var(--accent-text))]" />
-            <span className="text-xs font-semibold text-[hsl(var(--text))]">Developer Center</span>
+            <span className="text-xs font-semibold text-[hsl(var(--text))]">Central do Desenvolvedor</span>
           </div>
           <DocSearch onSelect={handleSearch} />
         </div>

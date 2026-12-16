@@ -5,11 +5,11 @@ import { useModuleTabsStore } from '@/store/moduleTabs'
 import { cn } from '@/lib/utils'
 
 const PATH_LABELS: Record<string, string> = {
-  '':           'Dashboard',
+  '':           'Painel',
   'modules':    'Módulos',
-  'marketplace': 'Marketplace',
+  'marketplace': 'Loja de módulos',
   'settings':   'Configurações',
-  'developer-center': 'Developer Center',
+  'developer-center': 'Central do Desenvolvedor',
 }
 
 export function Breadcrumb() {
